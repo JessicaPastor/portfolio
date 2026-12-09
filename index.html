@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jéssica Pastor · Salesforce Developer & IA aplicada</title>
+<meta name="description" content="Portfólio de Jéssica Pastor: desenvolvedora Salesforce e de soluções com IA aplicada. Finalista do Hack Brasil 2026 com o ApoIA.Edu.">
+<meta property="og:title" content="Jéssica Pastor · Salesforce Developer & IA aplicada">
+<meta property="og:description" content="Arquiteta de formação, desenvolvedora por escolha. Salesforce, IA aplicada e produtos com impacto social.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0F1A33; --ink-2:#3A4766; --muted:#5B6782; --paper:#F6F4EF; --card:#FFFFFF;
+  --line:#E2DED4; --blue:#1F4FD1; --blue-soft:#E7EDFC; --coral:#E4572E; --coral-soft:#FCEAE3;
+  --grid:rgba(31,79,209,.07);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.6;font-size:17px}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.15;margin:0}
+a{color:var(--blue)} a:hover{color:var(--ink)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+html[lang="en"] .pt{display:none} html[lang="pt-BR"] .en{display:none}
+
+/* nav */
+nav{position:sticky;top:0;z-index:10;background:rgba(246,244,239,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;flex-wrap:wrap}
+.brand{font-family:"Space Grotesk";font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+.brand span{color:var(--coral)}
+.links{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.links a{color:var(--ink-2);text-decoration:none;font-weight:500;font-size:15px}
+.links a:hover{color:var(--blue)}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+.lang button{border:0;background:transparent;padding:8px 14px;font:600 13px Inter;color:var(--muted);cursor:pointer;min-height:36px}
+.lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
+
+/* hero */
+.hero{position:relative;padding:96px 0 80px;overflow:hidden;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:32px 32px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:48px;align-items:center}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;font-weight:600;font-size:14px;color:var(--coral);background:var(--coral-soft);padding:6px 14px;border-radius:999px;margin-bottom:24px}
+.hero h1{font-size:clamp(40px,6vw,68px);letter-spacing:-.02em}
+.hero h1 em{font-style:normal;color:var(--blue)}
+.hero p.lead{font-size:20px;color:var(--ink-2);max-width:620px;margin:24px 0 32px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:10px;font-weight:600;text-decoration:none;min-height:48px}
+.btn.primary{background:var(--ink);color:#fff} .btn.primary:hover{background:var(--blue);color:#fff}
+.btn.ghost{border:1.5px solid var(--ink);color:var(--ink)} .btn.ghost:hover{background:#fff}
+.blueprint{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px;box-shadow:0 20px 40px -24px rgba(15,26,51,.25)}
+.blueprint .label{font:600 12px "Space Grotesk";letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.path{list-style:none;margin:16px 0 0;padding:0;position:relative}
+.path li{position:relative;padding:0 0 18px 30px}
+.path li:before{content:"";position:absolute;left:6px;top:8px;width:10px;height:10px;border-radius:50%;background:var(--blue)}
+.path li:after{content:"";position:absolute;left:10px;top:20px;bottom:0;width:2px;background:var(--blue-soft)}
+.path li:last-child:after{display:none}
+.path li:last-child:before{background:var(--coral)}
+.path strong{display:block;font-family:"Space Grotesk";font-size:17px}
+.path span{color:var(--muted);font-size:15px}
+
+section{padding:88px 0}
+.sec-head{display:flex;align-items:baseline;gap:16px;margin-bottom:40px;flex-wrap:wrap}
+.sec-head .num{font:700 14px "Space Grotesk";color:var(--coral)}
+.sec-head h2{font-size:clamp(30px,4vw,42px)}
+
+/* about */
+.about{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:48px}
+.about p{margin:0 0 18px;color:var(--ink-2)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-content:start}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.stat b{display:block;font:700 30px "Space Grotesk";color:var(--blue)}
+.stat span{font-size:14px;color:var(--muted)}
+
+/* projects */
+.projects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.proj{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px;display:flex;flex-direction:column;gap:14px}
+.proj.feature{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:center}
+.tag-row{display:flex;gap:8px;flex-wrap:wrap}
+.tag{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--blue-soft);color:var(--blue)}
+.tag.hot{background:var(--coral-soft);color:#B23D17}
+.tag.dark{background:var(--ink);color:#fff}
+.proj h3{font-size:26px}
+.proj p{margin:0;color:var(--ink-2)}
+.proj ul{margin:0;padding-left:20px;color:var(--ink-2)}
+.proj .links2{display:flex;gap:16px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.proj .links2 a{font-weight:600;text-decoration:none}
+.proj .links2 a:hover{text-decoration:underline}
+.stack{font-size:14px;color:var(--muted)}
+.mock{border-radius:14px;background:#0B1E3B;color:#fff;padding:28px;min-height:240px;display:flex;flex-direction:column;justify-content:space-between}
+.mock .big{font:700 44px "Space Grotesk";letter-spacing:-.02em} .mock .big span{color:#2DD4BF}
+.mock .pill{align-self:flex-start;background:#F59E0B;color:#0B1E3B;font:700 13px Inter;padding:5px 12px;border-radius:999px}
+.mock small{color:#C9D6E8;font-size:15px}
+.teaser{background:var(--ink);color:#fff;border-color:var(--ink)}
+.teaser p{color:#C9D3E8}
+.teaser h3{color:#fff}
+
+/* experience */
+.timeline{display:grid;gap:16px}
+.job{display:grid;grid-template-columns:180px minmax(0,1fr);gap:24px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+.job .when{font:600 14px "Space Grotesk";color:var(--muted)}
+.job h3{font-size:20px;margin-bottom:4px}
+.job .org{font-weight:600;color:var(--blue);font-size:15px}
+.job p{margin:8px 0 0;color:var(--ink-2);font-size:16px}
+
+.skills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.skill{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.skill h3{font-size:18px;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{font-size:14px;padding:5px 11px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+
+.contact{background:var(--ink);color:#fff;border-radius:24px;padding:56px;display:flex;justify-content:space-between;align-items:center;gap:32px;flex-wrap:wrap}
+.contact h2{font-size:clamp(28px,4vw,40px);max-width:560px}
+.contact p{color:#C9D3E8;margin:12px 0 0}
+.contact .btn.primary{background:#fff;color:var(--ink)} .contact .btn.primary:hover{background:var(--coral);color:#fff}
+.contact .btn.ghost{border-color:#fff;color:#fff} .contact .btn.ghost:hover{background:rgba(255,255,255,.1)}
+footer{padding:40px 0;color:var(--muted);font-size:14px;text-align:center}
+
+@media (max-width:860px){
+  .hero .wrap,.about,.proj.feature{grid-template-columns:1fr}
+  .projects,.skills{grid-template-columns:1fr}
+  .job{grid-template-columns:1fr;gap:6px}
+  .contact{padding:36px 28px}
+  .links a.hide-sm{display:none}
+  section{padding:64px 0}
+}
+</style>
+</head>
+<body>
+
+<nav aria-label="Principal">
+  <div class="wrap">
+    <a class="brand" href="#top">Jéssica Pastor<span>.</span></a>
+    <div class="links">
+      <a class="hide-sm" href="#sobre"><span class="pt">Sobre</span><span class="en">About</span></a>
+      <a class="hide-sm" href="#projetos"><span class="pt">Projetos</span><span class="en">Projects</span></a>
+      <a class="hide-sm" href="#experiencia"><span class="pt">Experiência</span><span class="en">Experience</span></a>
+      <a href="#contato"><span class="pt">Contato</span><span class="en">Contact</span></a>
+      <div class="lang" role="group" aria-label="Idioma / Language">
+        <button type="button" data-lang="pt-BR" aria-pressed="true">PT</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">
+        <span class="pt">Finalista do Hack Brasil 2026</span><span class="en">Hack Brasil 2026 finalist</span>
+      </div>
+      <h1>
+        <span class="pt">Arquiteta de formação, <em>desenvolvedora</em> por escolha.</span>
+        <span class="en">Architect by training, <em>developer</em> by choice.</span>
+      </h1>
+      <p class="lead">
+        <span class="pt">Desenvolvedora Salesforce e de soluções com IA aplicada. Troquei as plantas baixas pelo código, mas continuo projetando a mesma coisa: estruturas que funcionam para as pessoas que vão usá-las.</span>
+        <span class="en">Salesforce developer building applied AI solutions. I traded floor plans for code, but I still design the same thing: structures that work for the people who use them.</span>
+      </p>
+      <div class="cta">
+        <a class="btn primary" href="#projetos"><span class="pt">Ver projetos</span><span class="en">See projects</span></a>
+        <a class="btn ghost" href="https://www.linkedin.com/in/jessica-pastor-salesforce/" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="btn ghost" href="https://github.com/JessicaPastor" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+    <aside class="blueprint" aria-label="Trajetória">
+      <div class="label"><span class="pt">Planta da trajetória</span><span class="en">Career blueprint</span></div>
+      <ol class="path">
+        <li><strong><span class="pt">Arquitetura e Urbanismo</span><span class="en">Architecture & Urban Planning</span></strong><span class="pt">Bacharelado · o olhar de projeto</span><span class="en">Bachelor's degree · a designer's eye</span></li>
+        <li><strong><span class="pt">Análise e Desenvolvimento de Sistemas</span><span class="en">Systems Analysis & Development</span></strong><span class="pt">Tecnólogo · a virada para o código</span><span class="en">Associate degree · the switch to code</span></li>
+        <li><strong>Itaú Unibanco</strong><span class="pt">2018–2026 · .NET, automação e Salesforce</span><span class="en">2018–2026 · .NET, automation and Salesforce</span></li>
+        <li><strong><span class="pt">IA Agêntica · FIAP</span><span class="en">Agentic AI · FIAP</span></strong><span class="pt">Pós-graduação em andamento</span><span class="en">Graduate program, in progress</span></li>
+      </ol>
+    </aside>
+  </div>
+</header>
+
+<main>
+<section id="sobre">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">01</span><h2><span class="pt">Sobre</span><span class="en">About</span></h2></div>
+    <div class="about">
+      <div>
+        <p class="pt">Comecei na Arquitetura e Urbanismo, onde aprendi a ouvir quem vai usar um espaço antes de desenhar. Levei esse hábito para a tecnologia: no Itaú Unibanco, passei do atendimento digital para a engenharia de TI, desenvolvendo em .NET, automatizando processos e, depois, construindo soluções em Salesforce Service Cloud.</p>
+        <p class="en">I started in Architecture and Urban Planning, where I learned to listen to the people who will use a space before drawing it. I brought that habit to tech: at Itaú Unibanco I moved from digital customer service to IT engineering, building in .NET, automating processes and later delivering Salesforce Service Cloud solutions.</p>
+        <p class="pt">Hoje atuo como desenvolvedora Salesforce em projetos de atendimento multicanal para hotelaria de luxo e faço pós-graduação em IA Agêntica na FIAP. Nos projetos pessoais, uso IA onde ela tem mais impacto: educação inclusiva, saúde e segurança.</p>
+        <p class="en">Today I work as a Salesforce developer on omnichannel customer service projects for luxury hospitality, and I'm pursuing a graduate program in Agentic AI at FIAP. In my own projects I apply AI where it matters most: inclusive education, healthcare and safety.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><b>6+</b><span class="pt">anos em tecnologia</span><span class="en">years in tech</span></div>
+        <div class="stat"><b>3+</b><span class="pt">anos em Salesforce</span><span class="en">years in Salesforce</span></div>
+        <div class="stat"><b>8</b><span class="pt">anos no Itaú Unibanco</span><span class="en">years at Itaú Unibanco</span></div>
+        <div class="stat"><b><span class="pt">Final</span><span class="en">Final</span></b><span class="pt">Hack Brasil 2026</span><span class="en">Hack Brasil 2026</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="projetos" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">02</span><h2><span class="pt">Projetos</span><span class="en">Projects</span></h2></div>
+    <div class="projects">
+
+      <article class="proj feature">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="tag-row"><span class="tag hot"><span class="pt">Finalista Hack Brasil 2026</span><span class="en">Hack Brasil 2026 finalist</span></span><span class="tag"><span class="pt">Educação inclusiva</span><span class="en">Inclusive education</span></span></div>
+          <h3>ApoIA.Edu</h3>
+          <p class="pt">Plataforma com IA que apoia professores da Educação Especial: gera Estudo de Caso, PAEE e PEI nos modelos oficiais do MEC e cria atividades adaptadas a cada estudante, sempre com revisão humana. Construída em time, em menos de duas semanas.</p>
+          <p class="en">AI platform that supports Special Education teachers: it drafts the official Brazilian individualized education documents (case study, specialized support plan and IEP) and creates activities adapted to each student, always with human review. Built as a team in under two weeks.</p>
+          <ul>
+            <li class="pt">Documentos preenchidos a partir das fontes, com a origem de cada campo e nada inventado</li>
+            <li class="en">Documents filled from real sources, showing where each field came from and never making things up</li>
+            <li class="pt">Teste guiado com dados fictícios, testes automatizados e deploy na Vercel</li>
+            <li class="en">Guided demo with fictional data, automated tests and Vercel deployment</li>
+            <li class="pt">Privacidade: a IA recebe só um perfil anônimo do estudante</li>
+            <li class="en">Privacy first: the AI only sees an anonymous student profile</li>
+          </ul>
+          <div class="stack">React · TypeScript · Express · SQLite · Gemini · Firecrawl · Vitest</div>
+          <div class="links2">
+            <a href="https://apoia-edu.vercel.app/" target="_blank" rel="noopener">Demo ↗</a>
+            <a href="https://youtu.be/q7rVox1Y7A4" target="_blank" rel="noopener"><span class="pt">Vídeo</span><span class="en">Video</span> ↗</a>
+            <a href="https://github.com/ElizabethCOliveira/apoia-edu" target="_blank" rel="noopener">GitHub ↗</a>
+          </div>
+        </div>
+        <div class="mock" aria-hidden="true">
+          <div class="pill">HACK BRASIL 2026</div>
+          <div class="big">ApoIA<span>.Edu</span></div>
+          <small><span class="pt">Menos papelada, mais inclusão.</span><span class="en">Less paperwork, more inclusion.</span></small>
+        </div>
+      </article>
+
+      <article class="proj">
+        <div class="tag-row"><span class="tag"><span class="pt">Saúde</span><span class="en">Healthcare</span></span><span class="tag"><span class="pt">Protótipo</span><span class="en">Prototype</span></span></div>
+        <h3>EvoHealth</h3>
+        <p class="pt">Plataforma para fisioterapeutas: biblioteca de exercícios com vídeo, prescrição individualizada, registro da execução na sessão e aplicação guiada de testes clínicos, com histórico versionado e auditável.</p>
+        <p class="en">Platform for physical therapists: exercise library with video, individualized prescriptions, in-session execution tracking and guided clinical assessments, with versioned and auditable history.</p>
+        <p class="pt"><b>Destaque:</b> regras que impedem a IA de inventar instrução clínica, dose ou escore. Tudo passa pelo profissional.</p>
+        <p class="en"><b>Highlight:</b> rules that keep AI from inventing clinical instructions, doses or scores. Every decision stays with the professional.</p>
+        <div class="stack">Next.js · React · TypeScript · NestJS · Prisma</div>
+        <div class="links2"><a href="/evohealth/"><span class="pt">Abrir protótipo</span><span class="en">Open prototype</span> →</a></div>
+      </article>
+
+      <article class="proj">
+        <div class="tag-row"><span class="tag">Salesforce</span><span class="tag"><span class="pt">Hotelaria de luxo</span><span class="en">Luxury hospitality</span></span></div>
+        <h3><span class="pt">Atendimento e reservas para hotelaria</span><span class="en">Hospitality service & reservations</span></h3>
+        <p class="pt">Central de atendimento no Salesforce para uma rede de hotéis de luxo, com WhatsApp, telefone e e-mail num só lugar, histórico e preferências do hóspede e estrutura pronta para reservar com sincronização ao sistema de gestão hoteleira.</p>
+        <p class="en">Salesforce service hub for a luxury hotel group, bringing WhatsApp, phone and email together with guest history and preferences, and built to support reservations synced with the property management system.</p>
+        <ul>
+          <li class="pt">Modelo de dados reaproveitável por todos os hotéis da rede</li>
+          <li class="en">Data model designed to be reused across every hotel in the group</li>
+          <li class="pt">Controle de acesso por hotel e documentação técnica mantida a cada fase</li>
+          <li class="en">Per-hotel access control and technical documentation kept up to date at every phase</li>
+        </ul>
+        <div class="stack">Service Cloud · WhatsApp · Flows · Opera Cloud</div>
+      </article>
+
+      <article class="proj">
+        <div class="tag-row"><span class="tag"><span class="pt">IA Agêntica</span><span class="en">Agentic AI</span></span><span class="tag">FIAP</span></div>
+        <h3><span class="pt">Agente de Logística</span><span class="en">Logistics Agent</span></h3>
+        <p class="pt">Protótipo de agente de IA para logística de e-commerce, construído no Tech Challenge da pós-graduação em IA Agêntica da FIAP sobre o case Olist. O projeto evolui a cada fase, do diagnóstico ao agente funcionando.</p>
+        <p class="en">AI agent prototype for e-commerce logistics, built for the FIAP Agentic AI graduate Tech Challenge on the Olist case. The project grows phase by phase, from diagnosis to a working agent.</p>
+        <div class="stack">n8n · Gemini · RAG</div>
+      </article>
+
+      <article class="proj teaser">
+        <div class="tag-row"><span class="tag dark" style="background:#fff;color:var(--ink)"><span class="pt">Em breve</span><span class="en">Coming soon</span></span></div>
+        <h3>Van Segura</h3>
+        <p class="pt">Um novo produto em desenvolvimento, com piloto já marcado. Os detalhes chegam em breve.</p>
+        <p class="en">A new product in development, with a pilot already lined up. Details coming soon.</p>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<section id="experiencia">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">03</span><h2><span class="pt">Experiência</span><span class="en">Experience</span></h2></div>
+    <div class="timeline">
+      <div class="job">
+        <div class="when"><span class="pt">nov 2026 – atual</span><span class="en">Nov 2026 – present</span></div>
+        <div><h3><span class="pt">Desenvolvedora Salesforce</span><span class="en">Salesforce Developer</span></h3><div class="org">Faster</div>
+          <p class="pt">Projetos de atendimento e reservas em Salesforce para uma rede de hotelaria de luxo.</p>
+          <p class="en">Salesforce customer service and reservations projects for a luxury hotel group.</p></div>
+      </div>
+      <div class="job">
+        <div class="when">2020 – 2026</div>
+        <div><h3><span class="pt">Analista de Engenharia de TI</span><span class="en">IT Engineering Analyst</span></h3><div class="org">Itaú Unibanco</div>
+          <p class="pt">Cerca de dois anos e meio em desenvolvimento .NET, automação e sustentação; depois, desenvolvimento em Salesforce Service Cloud.</p>
+          <p class="en">About two and a half years in .NET development, automation and production support, then Salesforce Service Cloud development.</p></div>
+      </div>
+      <div class="job">
+        <div class="when">2018 – 2020</div>
+        <div><h3><span class="pt">Analista de Atendimento Digital</span><span class="en">Digital Customer Service Analyst</span></h3><div class="org">Itaú Unibanco</div>
+          <p class="pt">Atendimento em canais digitais, a base para entender a jornada do cliente do outro lado da tela.</p>
+          <p class="en">Customer service on digital channels, the foundation for understanding the customer journey on the other side of the screen.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="habilidades" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head"><span class="num">04</span><h2><span class="pt">Habilidades e formação</span><span class="en">Skills & education</span></h2></div>
+    <div class="skills">
+      <div class="skill"><h3>Salesforce</h3><div class="chips"><span>Service Cloud</span><span>Apex</span><span>LWC</span><span>Flows</span><span>SOQL</span><span><span class="pt">Modelagem de dados</span><span class="en">Data modeling</span></span></div></div>
+      <div class="skill"><h3><span class="pt">IA aplicada</span><span class="en">Applied AI</span></h3><div class="chips"><span><span class="pt">Agentes</span><span class="en">Agents</span></span><span>RAG</span><span>n8n</span><span>Gemini</span><span>Prompt engineering</span></div></div>
+      <div class="skill"><h3><span class="pt">Desenvolvimento</span><span class="en">Development</span></h3><div class="chips"><span>.NET</span><span>React</span><span>TypeScript</span><span>Node.js</span><span>Git</span><span>Vercel</span></div></div>
+      <div class="skill" style="grid-column:1/-1"><h3><span class="pt">Formação</span><span class="en">Education</span></h3>
+        <div class="chips">
+          <span><span class="pt">Pós-graduação em IA Agêntica · FIAP (em andamento)</span><span class="en">Graduate program in Agentic AI · FIAP (in progress)</span></span>
+          <span><span class="pt">Tecnólogo em Análise e Desenvolvimento de Sistemas</span><span class="en">Associate degree in Systems Analysis & Development</span></span>
+          <span><span class="pt">Bacharelado em Arquitetura e Urbanismo</span><span class="en">Bachelor's in Architecture & Urban Planning</span></span>
+          <span><span class="pt">Preparação para Salesforce Platform Developer I</span><span class="en">Preparing for Salesforce Platform Developer I</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contato" style="padding-top:0">
+  <div class="wrap">
+    <div class="contact">
+      <div>
+        <h2><span class="pt">Vamos construir algo que faça diferença?</span><span class="en">Let's build something that matters.</span></h2>
+        <p class="pt">Aberta a oportunidades remotas e a vagas na Flórida.</p>
+        <p class="en">Open to remote roles and to opportunities in Florida, USA.</p>
+      </div>
+      <div class="cta">
+        <a class="btn primary" href="https://www.linkedin.com/in/jessica-pastor-salesforce/" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="btn ghost" href="https://github.com/JessicaPastor" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>© 2026 Jéssica Pastor · São Paulo, Brasil</footer>
+
+<script>
+(function(){
+  var btns=document.querySelectorAll('.lang button');
+  function setLang(l){
+    document.documentElement.lang=l;
+    btns.forEach(function(b){b.setAttribute('aria-pressed', String(b.dataset.lang===l));});
+    try{localStorage.setItem('lang',l);}catch(e){}
+  }
+  btns.forEach(function(b){b.addEventListener('click',function(){setLang(b.dataset.lang);});});
+  var saved=null; try{saved=localStorage.getItem('lang');}catch(e){}
+  if(saved){setLang(saved);} else if(!/^pt/i.test(navigator.language||'')){setLang('en');}
+})();
+</script>
+</body>
+</html>

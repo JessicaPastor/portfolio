@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EvoHealth · Protótipo · Exercícios e Testes Clínicos</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F7FB;--card:#fff;--ink:#102A43;--ink2:#486581;--muted:#627D98;--line:#D9E2EC;--blue:#1D63D8;--blue2:#E8F0FE;--teal:#0E9F8E;--teal2:#E0F5F2;--amber:#B45309;--amber2:#FEF3C7;--red:#C2272D;--red2:#FDECEC;--side:#0B1E3B}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.5}
+a{color:var(--blue)}
+button{font:inherit;cursor:pointer}
+.proto{background:var(--amber2);color:#7C2D12;font-size:13px;padding:8px 16px;text-align:center;border-bottom:1px solid #F6D58E}
+.proto a{color:#7C2D12;font-weight:600}
+.app{display:flex;min-height:calc(100vh - 37px);flex-wrap:wrap}
+aside{background:var(--side);color:#C9D6E8;width:232px;padding:20px 14px;flex:0 0 232px}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;font-size:20px;margin:4px 8px 24px}
+.logo small{display:block;font-weight:500;font-size:11px;color:#9FB3C8}
+aside nav a{display:flex;align-items:center;gap:10px;color:#C9D6E8;text-decoration:none;padding:10px 12px;border-radius:8px;margin-bottom:2px;min-height:44px}
+aside nav a:hover{background:#132D54;color:#fff}
+aside nav a.on{background:var(--blue);color:#fff}
+aside nav a.off{opacity:.45;pointer-events:none}
+.who{margin-top:32px;padding:12px;border-top:1px solid #1F3A63;font-size:13px}
+.who b{color:#fff;display:block}
+main{flex:999 1 560px;min-width:0;padding:28px 32px 48px}
+h1{font-size:26px;margin:0} h2{font-size:18px;margin:0 0 12px} h3{font-size:16px;margin:0}
+.sub{color:var(--muted);margin:4px 0 20px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:8px}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 16px;border-radius:8px;font-weight:600;min-height:44px;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn:hover{border-color:var(--blue);color:var(--blue)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff} .btn.pri:hover{background:#174EA9;color:#fff}
+.btn.ok{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;flex-wrap:wrap}
+.tabs button{border:0;background:none;padding:10px 14px;color:var(--muted);font-weight:600;border-bottom:2px solid transparent;min-height:44px}
+.tabs button[aria-selected="true"]{color:var(--blue);border-color:var(--blue)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:#fff;color:var(--ink);min-height:44px}
+textarea{width:100%;min-height:90px}
+label{font-size:13px;font-weight:600;color:var(--ink2);display:block;margin-bottom:4px}
+.search{flex:1 1 260px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--ink2);min-height:36px}
+.chip[aria-pressed="true"]{background:var(--blue2);border-color:var(--blue);color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.thumb{height:120px;background:linear-gradient(135deg,#E8F0FE,#E0F5F2);display:flex;align-items:center;justify-content:center;position:relative}
+.thumb .media{position:absolute;right:8px;bottom:8px;background:rgba(16,42,67,.8);color:#fff;font-size:11px;padding:2px 8px;border-radius:999px}
+.card .body{padding:12px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--blue2);color:var(--blue);margin:0 4px 4px 0}
+.tag.t{background:var(--teal2);color:#0B6E63}.tag.a{background:var(--amber2);color:var(--amber)}.tag.r{background:var(--red2);color:var(--red)}
+.card .acts{display:flex;gap:6px;margin-top:auto}
+.card .acts .btn{padding:6px 10px;min-height:38px;font-size:13px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+.player{background:#0B1E3B;border-radius:12px;aspect-ratio:16/9;display:flex;flex-direction:column;justify-content:space-between;color:#fff;padding:14px;position:relative}
+.player .poster{flex:1;display:flex;align-items:center;justify-content:center}
+.player .playbig{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.18);border:0;color:#fff;display:flex;align-items:center;justify-content:center}
+.ctrls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ctrls button,.ctrls select{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:6px;padding:6px 10px;min-height:36px;font-size:13px}
+.ctrls select option{color:#000}
+.prog{flex:1;height:6px;background:rgba(255,255,255,.25);border-radius:3px;min-width:80px}
+.prog i{display:block;height:100%;width:0;background:#2DD4BF;border-radius:3px}
+.pending{border:1px dashed #E0A93B;background:#FFFBEB;border-radius:10px;padding:12px 14px;color:#7C2D12;font-size:14px}
+.pending b{display:block;margin-bottom:2px}
+.sec{margin-bottom:14px}
+.sec h3{margin-bottom:6px}
+dl.meta{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14px}
+dl.meta dt{color:var(--muted)} dl.meta dd{margin:0;font-weight:600}
+.dose{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.dose input,.dose select{width:100%}
+.err{color:var(--red);font-size:13px;margin-top:6px}
+.okmsg{color:#0B6E63;font-size:14px;font-weight:600}
+.list .row{display:flex;align-items:center;gap:14px;padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;background:#fff;flex-wrap:wrap}
+.row .mini{width:64px;height:48px;border-radius:8px;background:linear-gradient(135deg,#E8F0FE,#E0F5F2);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.row .info{flex:1 1 180px;min-width:0}
+.row .info small{color:var(--muted)}
+.status{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.s-pend{background:#EEF2F6;color:var(--ink2)} .s-exec{background:var(--blue2);color:var(--blue)} .s-ok{background:var(--teal2);color:#0B6E63} .s-ad{background:var(--amber2);color:var(--amber)} .s-no{background:var(--red2);color:var(--red)}
+.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.summary div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center}
+.summary b{display:block;font-size:22px}
+.big{font-size:20px}
+.step-n{font-size:13px;font-weight:700;color:var(--blue)}
+.timer{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums}
+.steps{display:flex;flex-direction:column;gap:6px}
+.steps .it{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:#fff}
+.steps .it.on{border-color:var(--blue);background:var(--blue2)}
+.steps .it.done{color:#0B6E63}
+svg.chart{width:100%;height:220px}
+.modal-bg{position:fixed;inset:0;background:rgba(16,42,67,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal{background:#fff;border-radius:12px;padding:22px;max-width:440px;width:100%}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;z-index:30;max-width:360px}
+.large main{font-size:18px}
+@media (max-width:760px){
+  aside{width:100%;flex:1 1 100%;padding:12px}
+  aside nav{display:flex;overflow-x:auto;gap:4px} aside nav a{white-space:nowrap}
+  .who,.logo small{display:none}
+  .two{grid-template-columns:1fr}
+  main{padding:20px 16px}
+  .summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<div class="proto" role="note">Protótipo de interface com dados fictícios. Nenhum conteúdo clínico aqui foi validado: instruções, doses e protocolos dependem de revisão por fisioterapeuta. · <a href="/">← Voltar ao portfólio</a></div>
+<div class="app">
+  <aside>
+    <div class="logo">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z"/><path d="M7 12h3l1.5-3 2 6 1.5-3H17"/></svg>
+      <div>EvoHealth<small>Plataforma para fisioterapeutas</small></div>
+    </div>
+    <nav id="nav" aria-label="Módulos">
+      <a href="#/exercicios" data-k="exercicios">Exercícios</a>
+      <a href="#/prescricao" data-k="prescricao">Prescrição</a>
+      <a href="#/atendimento" data-k="atendimento">Atendimento</a>
+      <a href="#/testes" data-k="testes">Avaliações e testes</a>
+      <a class="off" aria-disabled="true">Agenda</a>
+      <a class="off" aria-disabled="true">Pacientes</a>
+      <a class="off" aria-disabled="true">Relatórios</a>
+    </nav>
+    <div class="who"><b>Dra. Ana Silva</b>Fisioterapeuta (fictícia)</div>
+  </aside>
+  <main id="view" tabindex="-1"></main>
+</div>
+<div id="layer"></div>
+
+<script>
+/* ---------- dados fictícios ---------- */
+const PENDING = 'Aguardando revisão clínica. O texto desta seção só é publicado depois de escrito e aprovado por fisioterapeuta.';
+const EX = [
+  {id:'ex1', name:'Ponte de glúteos', obj:'Fortalecimento', reg:'Quadril', eq:'Colchonete (opcional)', pos:'Deitado', lvl:'Iniciante', video:true, cat:'plataforma', fav:true},
+  {id:'ex2', name:'Agachamento assistido', obj:'Fortalecimento', reg:'Joelho', eq:'Cadeira', pos:'Em pé', lvl:'Iniciante', video:true, cat:'plataforma'},
+  {id:'ex3', name:'Alongamento de posteriores', obj:'Mobilidade', reg:'Coxa', eq:'Faixa elástica', pos:'Deitado', lvl:'Iniciante', video:false, cat:'plataforma'},
+  {id:'ex4', name:'Prancha frontal', obj:'Estabilização', reg:'Tronco', eq:'Colchonete', pos:'Prono', lvl:'Intermediário', video:true, cat:'plataforma'},
+  {id:'ex5', name:'Equilíbrio unipodal', obj:'Equilíbrio', reg:'Tornozelo', eq:'Nenhum', pos:'Em pé', lvl:'Intermediário', video:false, cat:'plataforma'},
+  {id:'ex6', name:'Elevação lateral de ombro', obj:'Fortalecimento', reg:'Ombro', eq:'Halter leve', pos:'Em pé', lvl:'Iniciante', video:true, cat:'plataforma'},
+  {id:'ex7', name:'Mobilidade de punho (variação)', obj:'Mobilidade', reg:'Punho', eq:'Nenhum', pos:'Sentado', lvl:'Iniciante', video:false, cat:'meus'}
+];
+const TESTS = [
+  {id:'tug', name:'TUG · Timed Up and Go', cat:'Mobilidade', dur:'~5 min', mat:'Cadeira com braços, cronômetro, marca no chão', ok:true},
+  {id:'berg', name:'Escala de Equilíbrio de Berg', cat:'Equilíbrio', dur:'~20 min', mat:'Cadeiras, banco, cronômetro', ok:false},
+  {id:'mif', name:'MIF · Medida de Independência Funcional', cat:'Independência', dur:'~30 min', mat:'Formulário licenciado', ok:false},
+  {id:'eva', name:'Escala visual de dor (EVA)', cat:'Dor', dur:'~2 min', mat:'Régua ou escala impressa', ok:false},
+  {id:'tc6', name:'Teste de caminhada de 6 minutos', cat:'Funcionalidade', dur:'~15 min', mat:'Corredor medido, cronômetro, monitoramento', ok:false},
+  {id:'din', name:'Dinamometria de preensão', cat:'Força', dur:'~10 min', mat:'Dinamômetro calibrado', ok:false}
+];
+const PATIENT = 'Maria Oliveira (paciente fictícia)';
+
+const S = {
+  tab:'plataforma', q:'', filt:'Todos', favs:new Set(['ex1']),
+  presc:{status:'rascunho', version:1, items:[
+    {ex:'ex1', sets:3, reps:12, rest:30, freq:'3x/semana', side:'Bilateral', note:''},
+    {ex:'ex2', sets:3, reps:10, rest:40, freq:'3x/semana', side:'Bilateral', note:''}
+  ], history:[]},
+  session:[
+    {ex:'ex1', sets:3, reps:12, st:'ok', note:''},
+    {ex:'ex2', sets:3, reps:10, st:'exec', note:''},
+    {ex:'ex3', sets:2, reps:0, time:'30 s', st:'pend', note:''}
+  ],
+  sessionSaved:false,
+  tug:{history:[{date:'14/10/2026', v:'v1', raw:14.2, aid:'Bengala'},{date:'11/11/2026', v:'v1', raw:12.8, aid:'Bengala'}], draft:null}
+};
+const exById = id => EX.find(e=>e.id===id);
+const $ = (s,el=document)=>el.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(msg){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3200);}
+const ICON = (o)=>`<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#1D63D8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${{
+  'Fortalecimento':'<path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/>',
+  'Mobilidade':'<path d="M4 18c4-1 6-5 8-10M12 8c2 5 4 9 8 10"/><circle cx="12" cy="5" r="2"/>',
+  'Estabilização':'<path d="M3 15h18M6 15l3-6h6l3 6"/>',
+  'Equilíbrio':'<circle cx="12" cy="4" r="2"/><path d="M12 6v8M8 10h8M12 14l-3 7M12 14l1 7"/>'}[o]||'<circle cx="12" cy="12" r="8"/>'}</svg>`;
+
+/* ---------- telas ---------- */
+const views = {
+exercicios(){
+  const filters=['Todos','Fortalecimento','Mobilidade','Estabilização','Equilíbrio'];
+  let list=EX.filter(e=> S.tab==='favoritos'? S.favs.has(e.id) : S.tab==='protocolos'? false : e.cat===S.tab);
+  if(S.filt!=='Todos') list=list.filter(e=>e.obj===S.filt);
+  if(S.q) list=list.filter(e=>(e.name+e.reg+e.eq).toLowerCase().includes(S.q.toLowerCase()));
+  const tabs=[['plataforma','Catálogo da plataforma'],['meus','Meus exercícios'],['protocolos','Protocolos'],['favoritos','Favoritos']];
+  return `
+  <div class="head"><div><h1>Biblioteca de exercícios</h1><p class="sub">UI-EX-01 · Catálogo com busca, filtros e criação personalizada.</p></div>
+  <button class="btn pri" data-act="novo">+ Novo exercício personalizado</button></div>
+  <div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" aria-selected="${S.tab===k}" data-tab="${k}">${l}</button>`).join('')}</div>
+  <div class="bar"><label class="search" style="margin:0"><span class="sr" style="position:absolute;left:-9999px">Buscar exercício</span>
+  <input id="q" type="search" placeholder="Buscar por nome, região ou equipamento" value="${esc(S.q)}" style="width:100%"></label></div>
+  <div class="chips" role="group" aria-label="Filtrar por objetivo">${filters.map(f=>`<button class="chip" aria-pressed="${S.filt===f}" data-filt="${f}">${f}</button>`).join('')}</div>
+  ${S.tab==='protocolos' ? `<div class="panel" style="text-align:center;color:var(--muted)"><h2>Nenhum protocolo ainda</h2>Protocolos agrupam exercícios revisados. Crie o primeiro a partir de uma prescrição.</div>` :
+   list.length===0 ? `<div class="panel" style="text-align:center;color:var(--muted)"><h2>Sem resultados</h2>Ajuste a busca ou os filtros.</div>` :
+  `<div class="grid">${list.map(e=>`
+    <article class="card"><div class="thumb">${ICON(e.obj)}<span class="media">${e.video?'Vídeo':'Imagens + texto'}</span></div>
+    <div class="body"><h3>${esc(e.name)}</h3>
+      <div><span class="tag">${e.obj}</span><span class="tag t">${e.reg}</span><span class="tag a">Revisão pendente</span></div>
+      <small style="color:var(--muted)">${e.eq} · ${e.lvl}</small>
+      <div class="acts"><a class="btn" href="#/exercicio/${e.id}">Ver</a>
+      <button class="btn" data-fav="${e.id}" aria-pressed="${S.favs.has(e.id)}" aria-label="${S.favs.has(e.id)?'Remover dos favoritos':'Favoritar'}">${S.favs.has(e.id)?'★':'☆'}</button>
+      <button class="btn" data-add="${e.id}">+ Prescrição</button></div>
+    </div></article>`).join('')}</div>`}`;
+},
+exercicio(id){
+  const e=exById(id); if(!e) return `<div class="panel">Exercício não encontrado. <a href="#/exercicios">Voltar</a></div>`;
+  return `
+  <p><a href="#/exercicios">← Biblioteca</a></p>
+  <div class="head"><div><h1>${esc(e.name)}</h1><p class="sub">UI-EX-02 · Detalhe, mídia e orientações.</p></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-fav="${e.id}">${S.favs.has(e.id)?'★ Favorito':'☆ Favoritar'}</button><button class="btn pri" data-add="${e.id}">+ Adicionar à prescrição</button></div></div>
+  <div class="two">
+   <div>
+    ${e.video ? `<div class="player" aria-label="Player de vídeo do exercício">
+      <div class="poster"><button class="playbig" id="play" aria-label="Reproduzir vídeo"><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button></div>
+      <div class="ctrls"><button id="pp" aria-label="Reproduzir">▶</button><div class="prog" role="progressbar" aria-label="Progresso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="pg"></i></div>
+      <span id="tm" style="font-size:12px">0:00 / 0:42</span>
+      <button id="mute" aria-label="Som desligado">🔇</button><button aria-pressed="true" aria-label="Legendas ligadas">CC</button>
+      <select aria-label="Velocidade"><option>1x</option><option>0.75x</option><option>0.5x</option></select><button aria-label="Tela cheia">⛶</button></div>
+      <small style="color:#9FB3C8;margin-top:6px">Sem autoplay e sem som automático. Vídeo real a gravar e licenciar.</small>
+    </div>` : `<div class="panel"><b>Sem vídeo disponível.</b> Exibindo a sequência de imagens numeradas e o texto (fallback).
+      <div class="grid" style="margin-top:12px;grid-template-columns:repeat(3,minmax(0,1fr))">${[1,2,3].map(n=>`<div class="thumb" style="border-radius:8px;height:90px"><b>${n}</b></div>`).join('')}</div></div>`}
+    <div class="panel" style="margin-top:16px">
+      ${['Posição inicial','Execução passo a passo','Respiração','Erros comuns','Adaptações','Cuidados'].map(t=>`<div class="sec"><h3>${t}</h3><div class="pending"><b>Conteúdo pendente</b>${PENDING}</div></div>`).join('')}
+    </div>
+   </div>
+   <div>
+    <div class="panel"><h2>Ficha</h2><dl class="meta">
+      <dt>Objetivo</dt><dd>${e.obj}</dd><dt>Região</dt><dd>${e.reg}</dd><dt>Equipamento</dt><dd>${e.eq}</dd><dt>Posição</dt><dd>${e.pos}</dd><dt>Nível</dt><dd>${e.lvl}</dd>
+      <dt>Versão</dt><dd>v1 · rascunho</dd><dt>Revisor clínico</dt><dd style="color:var(--amber)">Não atribuído</dd><dt>Fonte e licença</dt><dd style="color:var(--amber)">A registrar</dd></dl>
+      <p style="font-size:13px;color:var(--muted);margin:12px 0 0">O objetivo descreve a categoria do exercício. Não é diagnóstico nem indicação automática.</p></div>
+    <div class="panel"><h2>Dose</h2><p style="margin:0;color:var(--ink2)">Definida pelo profissional na prescrição. Não existe dose padrão automática.</p></div>
+    <button class="btn" style="width:100%" data-act="report">Reportar conteúdo</button>
+   </div>
+  </div>`;
+},
+prescricao(){
+  const p=S.presc;
+  return `
+  <div class="head"><div><h1>Prescrição</h1><p class="sub">UI-EX-03 · ${PATIENT} · Plano domiciliar</p></div>
+  <span class="status ${p.status==='publicada'?'s-ok':'s-pend'}">v${p.version} · ${p.status}</span></div>
+  <form id="pf" novalidate>
+  <div class="list">${p.items.map((it,i)=>{const e=exById(it.ex);return `
+    <div class="row" style="align-items:flex-start">
+      <div class="mini">${ICON(e.obj).replace(/46/g,'28')}</div>
+      <div class="info"><b>${i+1}. ${esc(e.name)}</b><br><small>${e.obj} · ${e.reg}</small>
+        <div class="dose" style="margin-top:10px">
+          <div><label for="s${i}">Séries</label><input id="s${i}" data-i="${i}" data-f="sets" type="number" min="1" value="${it.sets}"></div>
+          <div><label for="r${i}">Repetições</label><input id="r${i}" data-i="${i}" data-f="reps" type="number" min="1" value="${it.reps}"></div>
+          <div><label for="d${i}">Descanso (s)</label><input id="d${i}" data-i="${i}" data-f="rest" type="number" min="0" value="${it.rest}"></div>
+          <div><label for="f${i}">Frequência</label><input id="f${i}" data-i="${i}" data-f="freq" value="${esc(it.freq)}"></div>
+          <div><label for="l${i}">Lado</label><select id="l${i}" data-i="${i}" data-f="side">${['Bilateral','Direito','Esquerdo'].map(o=>`<option ${o===it.side?'selected':''}>${o}</option>`).join('')}</select></div>
+        </div>
+        <div style="margin-top:8px"><label for="n${i}">Instruções específicas do profissional</label><input id="n${i}" data-i="${i}" data-f="note" value="${esc(it.note)}" style="width:100%" placeholder="Opcional"></div>
+        <div class="err" id="e${i}" role="alert"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <button type="button" class="btn" data-up="${i}" aria-label="Mover para cima" ${i===0?'disabled':''}>↑</button>
+        <button type="button" class="btn" data-down="${i}" aria-label="Mover para baixo" ${i===p.items.length-1?'disabled':''}>↓</button>
+        <button type="button" class="btn" data-rm="${i}" aria-label="Remover">✕</button>
+      </div>
+    </div>`}).join('') || `<div class="panel" style="color:var(--muted)">Nenhum exercício. Adicione pela biblioteca.</div>`}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+    <a class="btn" href="#/exercicios">+ Adicionar da biblioteca</a>
+    <button type="button" class="btn" data-act="preview">Pré-visualizar como o paciente</button>
+    <button type="submit" class="btn" data-save="rascunho">Salvar rascunho</button>
+    <button type="submit" class="btn pri" data-save="publicada">Publicar para o paciente</button>
+  </div>
+  </form>
+  ${p.history.length?`<div class="panel" style="margin-top:16px"><h2>Histórico de versões</h2>${p.history.map(h=>`<div>v${h.v} · ${h.status} · ${h.n} exercício(s) · ${h.at}</div>`).join('')}<small style="color:var(--muted)">Alterações criam nova versão; as anteriores ficam preservadas.</small></div>`:''}`;
+},
+atendimento(){
+  const c=s=>S.session.filter(x=>x.st===s).length;
+  const lab={pend:['Pendente','s-pend'],exec:['Em execução','s-exec'],ok:['Realizado','s-ok'],ad:['Adaptado','s-ad'],no:['Não realizado','s-no']};
+  return `
+  <div class="head"><div><h1>Atendimento · ${PATIENT}</h1><p class="sub">UI-EX-04 · Smart Session · aba Exercícios</p></div>
+  <span class="status s-exec">Em andamento</span></div>
+  <div class="list">${S.session.map((it,i)=>{const e=exById(it.ex);const [l,cl]=lab[it.st];return `
+    <div class="row"><div class="mini">${ICON(e.obj).replace(/46/g,'28')}</div>
+    <div class="info"><b>${esc(e.name)}</b><br><small>${it.sets} séries × ${it.reps?it.reps+' repetições':it.time}</small>${it.note?`<br><small>Obs.: ${esc(it.note)}</small>`:''}</div>
+    <span class="status ${cl}">${l}</span>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <a class="btn" href="#/execucao/${i}">Execução orientada</a>
+      <button class="btn" data-st="ok" data-i="${i}" ${S.sessionSaved?'disabled':''}>Realizado</button>
+      <button class="btn" data-st="ad" data-i="${i}" ${S.sessionSaved?'disabled':''}>Adaptado</button>
+      <button class="btn" data-st="no" data-i="${i}" ${S.sessionSaved?'disabled':''}>Não realizado</button>
+    </div></div>`}).join('')}</div>
+  <div class="summary"><div><b>${S.session.length}</b>Prescritos</div><div><b>${c('ok')}</b>Realizados</div><div><b>${c('ad')}</b>Adaptados</div><div><b>${c('no')}</b>Não realizados</div></div>
+  ${S.sessionSaved?`<p class="okmsg">Exercícios salvos no registro clínico da sessão. Para corrigir, registre um adendo.</p>`:
+  `<button class="btn ok" data-act="finsession" ${S.session.some(x=>x.st==='pend'||x.st==='exec')?'disabled title="Defina o status de todos os exercícios"':''}>✓ Finalizar e salvar no registro</button>
+  ${S.session.some(x=>x.st==='pend'||x.st==='exec')?'<p style="color:var(--muted);font-size:13px">Defina o status de todos os exercícios para finalizar.</p>':''}`}`;
+},
+execucao(i){
+  const it=S.session[+i]; if(!it) return `<div class="panel">Item não encontrado.</div>`;
+  const e=exById(it.ex); S.exStep=S.exStep||0;
+  const steps=['Posição inicial','Execução','Finalização'];
+  return `
+  <p><a href="#/atendimento">← Voltar ao atendimento</a></p>
+  <div class="head"><div><h1>Execução orientada · ${esc(e.name)}</h1><p class="sub">UI-EX-05 · Modo ampliado para tablet e celular.</p></div>
+  <button class="btn" data-act="large" aria-pressed="${document.body.classList.contains('large')}">A+ Texto maior</button></div>
+  <div class="two">
+    <div class="panel">
+      <div class="step-n">Etapa ${S.exStep+1} de ${steps.length}</div>
+      <h2 class="big" style="margin-top:6px">${steps[S.exStep]}</h2>
+      <div class="pending" style="margin:12px 0"><b>Instrução pendente de revisão</b>${PENDING}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" data-step="-1" ${S.exStep===0?'disabled':''}>← Anterior</button>
+        <button class="btn pri" data-step="1" ${S.exStep===steps.length-1?'disabled':''}>Próxima etapa →</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Cronômetro</h2><div class="timer" id="tmr" aria-live="off">00:00</div>
+      <p style="font-size:13px;color:var(--muted);margin:4px 0 10px">Só inicia quando você tocar em Iniciar.</p>
+      <div style="display:flex;gap:8px;margin-bottom:16px"><button class="btn" data-act="tstart">Iniciar</button><button class="btn" data-act="tstop">Pausar</button></div>
+      <h2>Registro</h2>
+      <div class="dose"><div><label for="xs">Séries concluídas</label><input id="xs" type="number" min="0" value="${it.sets}"></div>
+      <div><label for="xr">Repetições reais</label><input id="xr" type="number" min="0" value="${it.reps||0}"></div></div>
+      <div style="margin-top:8px"><label for="xo">Resposta relatada e observações</label><textarea id="xo" placeholder="Ex.: relatou desconforto leve na 3ª série"></textarea></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button class="btn ok" data-act="xsave" data-i="${i}">Registrar execução</button>
+        <button class="btn" data-act="xstop" data-i="${i}" style="color:var(--red)">Interromper</button></div>
+    </div>
+  </div>`;
+},
+testes(){
+  return `
+  <div class="head"><div><h1>Avaliações e testes clínicos</h1><p class="sub">UI-TS-01 · O sistema registra protocolo e resultado. Não escolhe o teste nem interpreta por você.</p></div></div>
+  <div class="grid">${TESTS.map(t=>`
+    <article class="card"><div class="body">
+      <span class="tag">${t.cat}</span><h3>${esc(t.name)}</h3>
+      <small style="color:var(--muted)">${t.dur} · ${esc(t.mat)}</small>
+      ${t.ok?'<span class="tag t">Protocolo de demonstração</span>':'<span class="tag a">Protocolo, fonte e direitos a verificar</span>'}
+      <div class="acts">${t.ok?`<a class="btn pri" href="#/aplicar/${t.id}">Aplicar ao paciente</a><a class="btn" href="#/resultado/${t.id}">Resultados</a>`:`<button class="btn" disabled title="Bloqueado até verificação do protocolo">Aplicar (bloqueado)</button>`}</div>
+    </div></article>`).join('')}</div>`;
+},
+aplicar(id){
+  if(id!=='tug') return views.testes();
+  S.tug.draft=S.tug.draft||{chk:[false,false,false], raw:'', aid:'Bengala', obs:''};
+  const d=S.tug.draft; const chk=['Cadeira com braços posicionada','Marca a 3 metros no chão','Cronômetro pronto'];
+  return `
+  <p><a href="#/testes">← Testes</a></p>
+  <div class="head"><div><h1>Aplicação guiada · TUG</h1><p class="sub">UI-TS-02 · ${PATIENT} · Aplicador: Dra. Ana Silva · Instrumento v1</p></div></div>
+  <div class="two">
+   <div class="panel">
+    <h2>1. Preparação</h2>
+    ${chk.map((c,k)=>`<label style="display:flex;gap:10px;align-items:center;font-weight:500;min-height:40px"><input type="checkbox" data-chk="${k}" ${d.chk[k]?'checked':''} style="min-height:auto;width:20px;height:20px"> ${c}</label>`).join('')}
+    <h2 style="margin-top:16px">2. Instruções ao paciente</h2>
+    <div class="pending"><b>Texto autorizado pendente</b>As instruções do instrumento entram aqui somente a partir da fonte oficial e com os direitos verificados.</div>
+    <h2 style="margin-top:16px">3. Registro do dado bruto</h2>
+    <div class="dose">
+      <div><label for="raw">Tempo (segundos)</label><input id="raw" inputmode="decimal" value="${esc(d.raw)}" placeholder="Ex.: 12,4"></div>
+      <div><label for="aid">Dispositivo auxiliar</label><select id="aid">${['Nenhum','Bengala','Andador'].map(o=>`<option ${o===d.aid?'selected':''}>${o}</option>`).join('')}</select></div>
+    </div>
+    <div style="margin-top:8px"><label for="tobs">Observações</label><textarea id="tobs">${esc(d.obs)}</textarea></div>
+    <div class="err" id="terr" role="alert"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" data-act="tdraft">Salvar rascunho</button><button class="btn pri" data-act="tfinal">Finalizar avaliação</button></div>
+   </div>
+   <div class="panel"><h2>Escore</h2><p style="margin:0;color:var(--ink2)">Este instrumento registra o tempo bruto. Nenhum escore ou classificação é calculado sem fórmula validada para a versão do instrumento.</p>
+   <h2 style="margin-top:16px">Trilha</h2><dl class="meta"><dt>Paciente</dt><dd>${PATIENT}</dd><dt>Data</dt><dd>${new Date().toLocaleDateString('pt-BR')}</dd><dt>Contexto</dt><dd>Reavaliação</dd><dt>Versão</dt><dd>TUG v1</dd></dl></div>
+  </div>`;
+},
+resultado(id){
+  const h=S.tug.history; const max=Math.max(...h.map(x=>x.raw))*1.2;
+  const W=520,H=200,pad=36; const xs=h.map((_,k)=>pad+k*((W-2*pad)/Math.max(1,h.length-1))); const ys=h.map(x=>H-pad-(x.raw/max)*(H-2*pad));
+  return `
+  <p><a href="#/testes">← Testes</a></p>
+  <div class="head"><div><h1>Resultado · TUG</h1><p class="sub">UI-TS-03 · ${PATIENT} · mesma versão do instrumento (v1)</p></div><button class="btn" data-act="pdf">Gerar PDF</button></div>
+  <div class="two">
+   <div class="panel"><h2>Evolução do dado bruto (segundos)</h2>
+    <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Tempos do TUG por data: ${h.map(x=>x.date+' '+x.raw+' s').join(', ')}">
+     <line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="#D9E2EC"/>
+     <polyline fill="none" stroke="#1D63D8" stroke-width="2.5" points="${xs.map((x,k)=>x+','+ys[k]).join(' ')}"/>
+     ${h.map((x,k)=>`<circle cx="${xs[k]}" cy="${ys[k]}" r="5" fill="#1D63D8"/><text x="${xs[k]}" y="${ys[k]-12}" text-anchor="middle" font-size="13" fill="#102A43">${String(x.raw).replace('.',',')} s</text><text x="${xs[k]}" y="${H-12}" text-anchor="middle" font-size="12" fill="#627D98">${x.date}</text>`).join('')}
+    </svg>
+    <p style="font-size:13px;color:var(--muted)">O gráfico mostra os valores registrados. O sistema não indica melhora ou piora automaticamente.</p>
+    <table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr style="text-align:left;color:var(--muted)"><th>Data</th><th>Tempo</th><th>Auxílio</th><th>Versão</th></tr></thead>
+    <tbody>${h.map(x=>`<tr style="border-top:1px solid var(--line)"><td>${x.date}</td><td>${String(x.raw).replace('.',',')} s</td><td>${x.aid}</td><td>${x.v}</td></tr>`).join('')}</tbody></table>
+   </div>
+   <div class="panel"><h2>Interpretação clínica</h2><label for="interp">Escrita e aprovada pelo profissional</label><textarea id="interp" placeholder="Interpretação do fisioterapeuta"></textarea>
+   <button class="btn pri" style="margin-top:10px" data-act="interp">Salvar interpretação</button></div>
+  </div>`;
+}
+};
+
+/* ---------- roteamento ---------- */
+let timer=null, secs=0;
+function render(){
+  const [,k='exercicios',arg]=(location.hash||'#/exercicios').split('/');
+  const fn=views[k]||views.exercicios;
+  document.querySelectorAll('#nav a[data-k]').forEach(a=>{
+    const map={exercicio:'exercicios',execucao:'atendimento',aplicar:'testes',resultado:'testes'};
+    a.classList.toggle('on',a.dataset.k===(map[k]||k)); a.toggleAttribute('aria-current',a.dataset.k===(map[k]||k));
+  });
+  $('#view').innerHTML=fn(arg);
+}
+addEventListener('hashchange',()=>{S.exStep=0;clearInterval(timer);timer=null;secs=0;render();$('#view').focus();});
+
+/* ---------- interações ---------- */
+document.addEventListener('input',ev=>{
+  const t=ev.target;
+  if(t.id==='q'){S.q=t.value;render();const q=$('#q');q.focus();q.setSelectionRange(q.value.length,q.value.length);}
+  if(t.dataset.f){const it=S.presc.items[+t.dataset.i]; it[t.dataset.f]=t.type==='number'?(t.value===''?'':Number(t.value)):t.value;}
+  if(t.id==='raw'||t.id==='tobs'||t.id==='aid'){const d=S.tug.draft; if(t.id==='raw')d.raw=t.value; if(t.id==='tobs')d.obs=t.value; if(t.id==='aid')d.aid=t.value;}
+});
+document.addEventListener('change',ev=>{const t=ev.target; if(t.dataset.chk!==undefined){S.tug.draft.chk[+t.dataset.chk]=t.checked;} if(t.dataset.f==='side'){S.presc.items[+t.dataset.i].side=t.value;} if(t.id==='aid'){S.tug.draft.aid=t.value;}});
+document.addEventListener('submit',ev=>{
+  ev.preventDefault();
+  const mode=ev.submitter&&ev.submitter.dataset.save; let ok=true;
+  S.presc.items.forEach((it,i)=>{const e=$('#e'+i); const bad=!(it.sets>=1)||!(it.reps>=1); e.textContent=bad?'Informe séries e repetições válidas (mínimo 1).':''; if(bad)ok=false;});
+  if(!ok||!S.presc.items.length){if(!S.presc.items.length)toast('Adicione ao menos um exercício.');return;}
+  ev.submitter.disabled=true;
+  setTimeout(()=>{
+    if(S.presc.status==='publicada') S.presc.version++;
+    S.presc.status=mode; S.presc.history.unshift({v:S.presc.version,status:mode,n:S.presc.items.length,at:new Date().toLocaleString('pt-BR')});
+    render(); toast(mode==='publicada'?'Prescrição publicada para o paciente.':'Rascunho salvo.');
+  },500);
+});
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('button,[data-tab]'); if(!b) return; const d=b.dataset;
+  if(d.tab){S.tab=d.tab;render();}
+  else if(d.filt){S.filt=d.filt;render();}
+  else if(d.fav){S.favs.has(d.fav)?S.favs.delete(d.fav):S.favs.add(d.fav);render();}
+  else if(d.add){ if(S.presc.items.some(x=>x.ex===d.add)){toast('Este exercício já está na prescrição.');return;}
+    S.presc.items.push({ex:d.add,sets:'',reps:'',rest:'',freq:'',side:'Bilateral',note:''}); if(S.presc.status==='publicada'){S.presc.status='rascunho';S.presc.version++;}
+    toast('Adicionado. Defina a dose na prescrição.'); location.hash='#/prescricao'; }
+  else if(d.up||d.down){const i=+(d.up||d.down), j=d.up?i-1:i+1, a=S.presc.items; [a[i],a[j]]=[a[j],a[i]]; render();}
+  else if(d.rm){S.presc.items.splice(+d.rm,1);render();}
+  else if(d.st){ if(d.st==='ok'){S.session[+d.i].st='ok';render();return;}
+    modal(d.st==='ad'?'Registrar adaptação':'Motivo de não realização', d.st==='ad'?'Descreva a adaptação feita':'Informe o motivo', txt=>{S.session[+d.i].st=d.st;S.session[+d.i].note=txt;render();}); }
+  else if(d.step){S.exStep+=+d.step;render();}
+  else if(d.act==='tstart'){ if(!timer) timer=setInterval(()=>{secs++;const el=$('#tmr'); if(el) el.textContent=String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0');},1000); }
+  else if(d.act==='tstop'){clearInterval(timer);timer=null;}
+  else if(d.act==='xsave'){const it=S.session[+d.i]; it.st='ok'; it.note=$('#xo').value; toast('Execução registrada.'); location.hash='#/atendimento';}
+  else if(d.act==='xstop'){modal('Interromper exercício','Registre o motivo da interrupção',txt=>{const it=S.session[+d.i]; it.st='no'; it.note='Interrompido: '+txt; location.hash='#/atendimento';});}
+  else if(d.act==='finsession'){b.disabled=true; setTimeout(()=>{S.sessionSaved=true;render();toast('Sessão salva no registro clínico.');},500);}
+  else if(d.act==='large'){document.body.classList.toggle('large');render();}
+  else if(d.act==='tdraft'){toast('Rascunho da avaliação salvo.');}
+  else if(d.act==='tfinal'){const dr=S.tug.draft, err=$('#terr'); const v=parseFloat(String(dr.raw).replace(',','.'));
+    if(dr.chk.includes(false)){err.textContent='Conclua o checklist de preparação.';return;}
+    if(!(v>0)){err.textContent='Informe o tempo medido em segundos.';return;}
+    b.disabled=true; S.tug.history.push({date:new Date().toLocaleDateString('pt-BR').slice(0,10),v:'v1',raw:Math.round(v*10)/10,aid:dr.aid}); S.tug.draft=null; toast('Avaliação finalizada com autoria e data.'); location.hash='#/resultado/tug';}
+  else if(d.act==='interp'){toast('Interpretação salva com autoria do profissional.');}
+  else if(d.act==='pdf'||d.act==='novo'||d.act==='report'||d.act==='preview'){toast('Disponível na versão com backend. Este é um protótipo de interface.');}
+  else if(b.id==='play'||b.id==='pp'){playMock();}
+});
+function playMock(){let p=0;const pg=$('#pg'),tm=$('#tm');if(!pg)return;const iv=setInterval(()=>{p+=2;if(!$('#pg')){clearInterval(iv);return;}pg.style.width=p+'%';pg.parentElement.setAttribute('aria-valuenow',p);const s=Math.round(42*p/100);tm.textContent='0:'+String(s).padStart(2,'0')+' / 0:42';if(p>=100)clearInterval(iv);},170);}
+function modal(title,lab,cb){
+  const L=$('#layer'); L.innerHTML=`<div class="modal-bg"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">${title}</h2>
+  <label for="mtx">${lab}</label><textarea id="mtx"></textarea><div class="err" id="merr" role="alert"></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn" id="mc">Cancelar</button><button class="btn pri" id="mo">Salvar</button></div></div></div>`;
+  $('#mtx').focus();
+  $('#mc').onclick=()=>L.innerHTML='';
+  $('#mo').onclick=()=>{const v=$('#mtx').value.trim(); if(!v){$('#merr').textContent='Campo obrigatório.';return;} L.innerHTML=''; cb(v);};
+}
+render();
+</script>
+</body>
+</html>
