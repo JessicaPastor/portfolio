@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EvoHealth · Protótipo · Exercícios e Testes Clínicos</title>
 <meta name="robots" content="noindex">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<script src="vendor/leaflet/leaflet.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -123,6 +125,16 @@ svg.chart{width:100%;height:220px}
 @keyframes c3{0%,49%{opacity:0}50%,81%{opacity:1}82%,100%{opacity:0}}
 @keyframes c4{0%,81%{opacity:0}82%,100%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.walker,.turner,.pose-sit,.pose-walk,.leg1,.leg2,.tugcap span{animation:none}.pose-walk{opacity:0}.tugcap .c0{opacity:1}}
+.figsvg{display:block;width:100%;height:auto}
+.thumb.anim{padding:6px;background:#F4F7FB}.thumb.anim svg{height:108px}
+.risk.neu{background:var(--blue2);border:1px solid #BFD3F7}.risk.neu b{color:var(--blue)}
+.lock{border-color:#F3B4B6}
+.vempty{border:1px dashed var(--line);border-radius:10px;padding:18px;text-align:center;color:var(--muted)}
+.bergitems{display:grid;gap:6px}.bergitems label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:500;color:var(--ink);margin:0}
+.bergitems select{min-height:38px;padding:4px 8px}
+#map{height:280px;border-radius:10px;border:1px solid var(--line);margin-bottom:10px}
+.pin{width:28px;height:28px;border-radius:50%;color:#fff;font:700 13px Inter;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.sugg{background:var(--teal2);border:1px solid #A7E3DA;border-radius:10px;padding:12px 14px}.sugg ol{margin:6px 0;padding-left:20px}.sugg p{margin:6px 0 10px;font-size:14px}
 @media (max-width:760px){
   aside{width:100%;flex:1 1 100%;padding:12px}
   aside nav{display:flex;overflow-x:auto;gap:4px} aside nav a{white-space:nowrap}
@@ -169,12 +181,12 @@ const EX = [
   {id:'ex7', name:'Mobilidade de punho (variação)', obj:'Mobilidade', reg:'Punho', eq:'Nenhum', pos:'Sentado', lvl:'Iniciante', video:false, cat:'meus'}
 ];
 const TESTS = [
-  {id:'tug', name:'TUG · Timed Up and Go', cat:'Mobilidade', dur:'~5 min', mat:'Cadeira com braços, cronômetro, marca no chão', ok:true},
-  {id:'berg', name:'Escala de Equilíbrio de Berg', cat:'Equilíbrio', dur:'~20 min', mat:'Cadeiras, banco, cronômetro', ok:false},
-  {id:'mif', name:'MIF · Medida de Independência Funcional', cat:'Independência', dur:'~30 min', mat:'Formulário licenciado', ok:false},
-  {id:'eva', name:'Escala visual de dor (EVA)', cat:'Dor', dur:'~2 min', mat:'Régua ou escala impressa', ok:false},
-  {id:'tc6', name:'Teste de caminhada de 6 minutos', cat:'Funcionalidade', dur:'~15 min', mat:'Corredor medido, cronômetro, monitoramento', ok:false},
-  {id:'din', name:'Dinamometria de preensão', cat:'Força', dur:'~10 min', mat:'Dinamômetro calibrado', ok:false}
+  {id:'tug', name:'TUG · Timed Up and Go', cat:'Mobilidade', dur:'~5 min', mat:'Cadeira com braços, cronômetro, marca no chão', ok:true, tag:'CDC STEADI · risco de queda'},
+  {id:'berg', name:'Escala de Equilíbrio de Berg', cat:'Equilíbrio', dur:'~20 min', mat:'Cadeiras, banco, cronômetro', ok:true, tag:'Berg · domínio público'},
+  {id:'mif', name:'MIF · Medida de Independência Funcional', cat:'Independência', dur:'~30 min', mat:'Formulário licenciado', ok:false, lic:true},
+  {id:'eva', name:'Escala visual de dor (EVA)', cat:'Dor', dur:'~2 min', mat:'Régua ou escala impressa', ok:true, tag:'Registro de dor'},
+  {id:'tc6', name:'Teste de caminhada de 6 minutos', cat:'Funcionalidade', dur:'~15 min', mat:'Corredor de 30 m, cronômetro, oxímetro', ok:true, tag:'ATS 2002 · % do previsto'},
+  {id:'din', name:'Dinamometria de preensão', cat:'Força', dur:'~10 min', mat:'Dinamômetro calibrado', ok:true, tag:'Corte EWGSOP2'}
 ];
 const PATIENT = 'Maria Oliveira (paciente fictícia)';
 
@@ -191,14 +203,17 @@ const S = {
   ],
   sessionSaved:false,
   tug:{history:[{date:'14/10/2026', v:'v1', raw:14.2, aid:'Bengala'},{date:'11/11/2026', v:'v1', raw:12.8, aid:'Bengala'}], draft:null},
-  tugMs:0, tugRun:false, day:2, agSeq:20,
+  tugMs:0, tugRun:false, day:2, agSeq:20, videos:{}, vcons:{}, tdraft:{}, tres:{}, recOn:false, t6ms:0, t6run:false,
   agenda:[
     {id:1,day:2,t:'08:00',dur:50,p:'Carlos Souza',type:'Sessão · lombalgia',place:'Sala 1',st:'done'},
     {id:2,day:2,t:'09:00',dur:50,p:'Maria Oliveira',type:'Reavaliação TUG',place:'Sala 1',st:'conf'},
     {id:3,day:2,t:'10:00',dur:50,p:'Beatriz Lima',type:'Sessão · pós-operatório de joelho',place:'Sala 2',st:'conf'},
     {id:4,day:2,t:'11:00',dur:60,p:'Roberto Alves',type:'Avaliação inicial',place:'Sala 1',st:'pend'},
-    {id:5,day:2,t:'14:00',dur:50,p:'João Mendes',type:'Atendimento domiciliar',place:'Domicílio · Moema',st:'pend'},
-    {id:6,day:2,t:'16:00',dur:50,p:'Ana Paula Rocha',type:'Sessão · ombro',place:'Sala 2',st:'falta'},
+    {id:5,day:2,t:'13:30',dur:50,p:'João Mendes',type:'Atendimento domiciliar',place:'Domicílio · Pinheiros',st:'pend',lat:-23.5670,lng:-46.6920},
+    {id:10,day:2,t:'14:30',dur:50,p:'Helena Duarte',type:'Atendimento domiciliar',place:'Domicílio · Ipiranga',st:'conf',lat:-23.5890,lng:-46.6070},
+    {id:11,day:2,t:'15:30',dur:50,p:'Sérgio Nunes',type:'Atendimento domiciliar',place:'Domicílio · Itaim Bibi',st:'conf',lat:-23.5850,lng:-46.6800},
+    {id:12,day:2,t:'16:30',dur:50,p:'Marta Lopes',type:'Atendimento domiciliar',place:'Domicílio · Saúde',st:'conf',lat:-23.6180,lng:-46.6380},
+    {id:6,day:2,t:'17:30',dur:50,p:'Ana Paula Rocha',type:'Sessão · ombro',place:'Sala 2',st:'falta'},
     {id:7,day:1,t:'09:00',dur:50,p:'Beatriz Lima',type:'Sessão · pós-operatório de joelho',place:'Sala 2',st:'done'},
     {id:8,day:3,t:'08:30',dur:50,p:'Carlos Souza',type:'Sessão · lombalgia',place:'Sala 1',st:'conf'},
     {id:9,day:4,t:'10:00',dur:50,p:'Lúcia Ferraz',type:'Reavaliação TUG',place:'Sala 1',st:'pend'}
@@ -237,7 +252,7 @@ exercicios(){
   ${S.tab==='protocolos' ? `<div class="panel" style="text-align:center;color:var(--muted)"><h2>Nenhum protocolo ainda</h2>Protocolos agrupam exercícios revisados. Crie o primeiro a partir de uma prescrição.</div>` :
    list.length===0 ? `<div class="panel" style="text-align:center;color:var(--muted)"><h2>Sem resultados</h2>Ajuste a busca ou os filtros.</div>` :
   `<div class="grid">${list.map(e=>`
-    <article class="card"><div class="thumb">${ICON(e.obj)}<span class="media">${e.video?'Vídeo':'Imagens + texto'}</span></div>
+    <article class="card"><div class="thumb anim">${figAnim(POSES[e.id])}<span class="media">${S.videos['ex-'+e.id]?'Vídeo da clínica':'Animação'}</span></div>
     <div class="body"><h3>${esc(e.name)}</h3>
       <div><span class="tag">${e.obj}</span><span class="tag t">${e.reg}</span><span class="tag a">Revisão pendente</span></div>
       <small style="color:var(--muted)">${e.eq} · ${e.lvl}</small>
@@ -254,15 +269,8 @@ exercicio(id){
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-fav="${e.id}">${S.favs.has(e.id)?'★ Favorito':'☆ Favoritar'}</button><button class="btn pri" data-add="${e.id}">+ Adicionar à prescrição</button></div></div>
   <div class="two">
    <div>
-    ${e.video ? `<div class="player" aria-label="Player de vídeo do exercício">
-      <div class="poster"><button class="playbig" id="play" aria-label="Reproduzir vídeo"><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button></div>
-      <div class="ctrls"><button id="pp" aria-label="Reproduzir">▶</button><div class="prog" role="progressbar" aria-label="Progresso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="pg"></i></div>
-      <span id="tm" style="font-size:12px">0:00 / 0:42</span>
-      <button id="mute" aria-label="Som desligado">🔇</button><button aria-pressed="true" aria-label="Legendas ligadas">CC</button>
-      <select aria-label="Velocidade"><option>1x</option><option>0.75x</option><option>0.5x</option></select><button aria-label="Tela cheia">⛶</button></div>
-      <small style="color:#9FB3C8;margin-top:6px">Sem autoplay e sem som automático. Vídeo real a gravar e licenciar.</small>
-    </div>` : `<div class="panel"><b>Sem vídeo disponível.</b> Exibindo a sequência de imagens numeradas e o texto (fallback).
-      <div class="grid" style="margin-top:12px;grid-template-columns:repeat(3,minmax(0,1fr))">${[1,2,3].map(n=>`<div class="thumb" style="border-radius:8px;height:90px"><b>${n}</b></div>`).join('')}</div></div>`}
+    <div class="panel"><h2>Demonstração</h2><div class="tugdemo">${figAnim(POSES[e.id])}</div><small style="color:var(--muted)">Animação ilustrativa · a execução, a dose e os cuidados dependem de revisão clínica.</small></div>
+    ${videoPanel('ex-'+e.id)}
     <div class="panel" style="margin-top:16px">
       ${['Posição inicial','Execução passo a passo','Respiração','Erros comuns','Adaptações','Cuidados'].map(t=>`<div class="sec"><h3>${t}</h3><div class="pending"><b>Conteúdo pendente</b>${PENDING}</div></div>`).join('')}
     </div>
@@ -343,6 +351,7 @@ execucao(i){
   <button class="btn" data-act="large" aria-pressed="${document.body.classList.contains('large')}">A+ Texto maior</button></div>
   <div class="two">
     <div class="panel">
+      <div class="tugdemo">${figAnim(POSES[e.id])}</div>
       <div class="step-n">Etapa ${S.exStep+1} de ${steps.length}</div>
       <h2 class="big" style="margin-top:6px">${steps[S.exStep]}</h2>
       <div class="pending" style="margin:12px 0"><b>Instrução pendente de revisão</b>${PENDING}</div>
@@ -372,12 +381,12 @@ testes(){
     <article class="card"><div class="body">
       <span class="tag">${t.cat}</span><h3>${esc(t.name)}</h3>
       <small style="color:var(--muted)">${t.dur} · ${esc(t.mat)}</small>
-      ${t.ok?'<span class="tag t">Protocolo CDC STEADI · risco de queda</span>':'<span class="tag a">Protocolo, fonte e direitos a verificar</span>'}
-      <div class="acts">${t.ok?`<a class="btn pri" href="#/aplicar/${t.id}">Aplicar ao paciente</a><a class="btn" href="#/resultado/${t.id}">Resultados</a>`:`<button class="btn" disabled title="Bloqueado até verificação do protocolo">Aplicar (bloqueado)</button>`}</div>
+      ${t.ok?`<span class="tag t">${t.tag}</span>`:'<span class="tag r">🔒 Requer licença</span>'}
+      <div class="acts">${t.ok?`<a class="btn pri" href="#/aplicar/${t.id}">Aplicar ao paciente</a>${t.id==='tug'?`<a class="btn" href="#/resultado/tug">Resultados</a>`:''}`:`<a class="btn" href="#/aplicar/${t.id}">Ver licença</a>`}</div>
     </div></article>`).join('')}</div>`;
 },
 aplicar(id){
-  if(id!=='tug') return views.testes();
+  if(id!=='tug') return TESTDEF[id]?testView(id):views.testes();
   S.tug.draft=S.tug.draft||{chk:[false,false,false], raw:'', aid:'Bengala', obs:'', obsChk:[]};
   const d=S.tug.draft; const chk=['Cadeira com braços posicionada','Linha marcada a 3 metros no chão','Paciente com o calçado habitual e o auxílio de marcha, se usar'];
   const steps=['Levantar-se da cadeira','Caminhar até a linha no ritmo habitual','Virar','Caminhar de volta até a cadeira','Sentar-se novamente'];
@@ -415,6 +424,7 @@ aplicar(id){
       <h2 style="margin-top:16px">3. Observações durante o teste</h2>
       <div class="chips">${obs.map((o,k)=>`<button type="button" class="chip" data-obs="${k}" aria-pressed="${d.obsChk.includes(k)}">${o}</button>`).join('')}</div>
     </div>
+    ${videoPanel('tug')}
    </div>
    <div>
     <div class="panel">
@@ -490,6 +500,7 @@ agenda(){
       </div>
     </div>`}).join('') : `<div class="panel" style="text-align:center;color:var(--muted)"><h2>Dia livre</h2>Nenhum atendimento agendado.</div>`}</div>
    <div>
+    ${mapPanel()}
     <div class="panel"><h2>Lembretes</h2>
       <div class="list">
         <div class="row"><div class="info"><b>Reavaliação TUG vencendo</b><br><small>Maria Oliveira · última em 11/11 · intervalo de 30 dias</small></div></div>
@@ -504,6 +515,196 @@ agenda(){
 
 };
 
+/* ---------- animações (figura de palitos com poses A/B) ---------- */
+function figAnim(p, dur){
+  dur = dur || p.dur || 3;
+  const ks = 'keyTimes="0;0.45;0.55;1" values';
+  const anim = (a,b) => a===b ? '' : `<animate attributeName="d" dur="${dur}s" repeatCount="indefinite" calcMode="spline" keySplines=".4 0 .6 1;0 0 1 1;.4 0 .6 1" ${ks}="${a};${b};${b};${a}"/>`;
+  const parts = Object.keys(p.A).filter(k=>k!=='head');
+  const path = (k)=>`<path d="${p.A[k]}" ${k==='prop'?'stroke="#E4572E" stroke-width="3"':''}>${anim(p.A[k],p.B[k])}</path>`;
+  const [hx,hy]=p.A.head, [bx,by]=p.B.head;
+  const ha = (hx===bx&&hy===by)?'':`<animate attributeName="cx" dur="${dur}s" repeatCount="indefinite" calcMode="spline" keySplines=".4 0 .6 1;0 0 1 1;.4 0 .6 1" ${ks}="${hx};${bx};${bx};${hx}"/><animate attributeName="cy" dur="${dur}s" repeatCount="indefinite" calcMode="spline" keySplines=".4 0 .6 1;0 0 1 1;.4 0 .6 1" ${ks}="${hy};${by};${by};${hy}"/>`;
+  return `<svg viewBox="0 0 300 180" class="figsvg" aria-hidden="true">
+    <rect x="0" y="160" width="300" height="20" fill="#E8F0FE"/>
+    ${p.scene||''}
+    <g fill="none" stroke="#1D63D8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${parts.map(path).join('')}</g>
+    <circle cx="${hx}" cy="${hy}" r="10" fill="#1D63D8">${ha}</circle>
+  </svg>`;
+}
+const POSES = {
+  ex1:{ // ponte de glúteos
+    A:{head:[45,148],torso:'M58 152 L140 152',leg1:'M140 152 L178 122 L200 158',arm:'M70 156 L122 158'},
+    B:{head:[45,148],torso:'M58 152 L140 118',leg1:'M140 118 L180 112 L200 158',arm:'M70 156 L122 158'}, dur:3.2},
+  ex2:{ // agachamento assistido
+    scene:'<g stroke="#486581" stroke-width="5" fill="none" stroke-linecap="round"><path d="M200 160 V95 M200 125 H240 V160 M240 125 V160"/></g>',
+    A:{head:[150,38],torso:'M150 50 L150 104',leg1:'M150 104 L150 132 L146 160',leg2:'M150 104 L156 132 L156 160',arm:'M150 64 L176 78 L198 96'},
+    B:{head:[134,70],torso:'M136 82 L128 124',leg1:'M128 124 L162 128 L146 160',leg2:'M128 124 L166 132 L156 160',arm:'M136 94 L170 98 L198 100'}, dur:3.4},
+  ex3:{ // alongamento de posteriores com faixa
+    A:{head:[45,148],torso:'M58 152 L140 152',leg1:'M140 152 L190 152 L236 152',leg2:'M140 152 L180 140 L200 158',arm:'M70 150 L110 138 L130 132',prop:'M130 132 L236 150'},
+    B:{head:[45,148],torso:'M58 152 L140 152',leg1:'M140 152 L168 112 L190 74',leg2:'M140 152 L180 140 L200 158',arm:'M70 150 L118 126 L150 108',prop:'M150 108 L190 74'}, dur:4},
+  ex4:{ // prancha frontal (sustentação)
+    A:{head:[62,104],torso:'M74 112 L170 128',leg1:'M170 128 L236 152',arm:'M80 116 L80 156 L112 156'},
+    B:{head:[62,102],torso:'M74 110 L170 126',leg1:'M170 126 L236 152',arm:'M80 114 L80 156 L112 156'}, dur:2.4},
+  ex5:{ // equilíbrio unipodal
+    A:{head:[150,38],torso:'M150 50 L150 104',leg1:'M150 104 L148 132 L146 160',leg2:'M150 104 L156 132 L156 160',arm:'M120 92 L150 66 L180 92'},
+    B:{head:[150,38],torso:'M150 50 L150 104',leg1:'M150 104 L148 132 L146 160',leg2:'M150 104 L176 118 L166 142',arm:'M112 72 L150 66 L188 72'}, dur:3.6},
+  ex6:{ // elevação lateral de ombro (vista frontal)
+    A:{head:[150,38],torso:'M150 50 L150 104',leg1:'M150 104 L140 132 L138 160',leg2:'M150 104 L160 132 L162 160',arm1:'M150 64 L136 88 L132 110',arm2:'M150 64 L164 88 L168 110'},
+    B:{head:[150,38],torso:'M150 50 L150 104',leg1:'M150 104 L140 132 L138 160',leg2:'M150 104 L160 132 L162 160',arm1:'M150 64 L124 64 L100 64',arm2:'M150 64 L176 64 L200 64'}, dur:3.2},
+  ex7:{ // mobilidade de punho
+    scene:'<rect x="60" y="112" width="120" height="10" rx="4" fill="#BCCCDC"/>',
+    A:{head:[60,40],torso:'M60 52 L60 108',arm:'M60 66 L100 100 L170 100 L210 100'},
+    B:{head:[60,40],torso:'M60 52 L60 108',arm:'M60 66 L100 100 L170 100 L196 74'}, dur:2.6}
+};
+const exAnim = id => POSES[id] ? `<div class="figwrap">${figAnim(POSES[id])}<small>Animação ilustrativa · revisão clínica pendente</small></div>` : '';
+
+const TEST_ANIM = {
+  berg: figAnim(POSES.ex5, 3.6),
+  tc6: `<svg viewBox="0 0 300 180" class="figsvg" aria-hidden="true"><rect x="0" y="160" width="300" height="20" fill="#E8F0FE"/>
+    <path d="M30 160 l8 -22 l8 22 z M262 160 l8 -22 l8 22 z" fill="#E4572E"/><text x="150" y="176" text-anchor="middle" font-size="11" fill="#486581">corredor de 30 m</text>
+    <g><animateTransform attributeName="transform" type="translate" values="0 0;200 0;200 0;0 0;0 0" keyTimes="0;.45;.5;.95;1" dur="6s" repeatCount="indefinite"/>
+    <g fill="none" stroke="#1D63D8" stroke-width="7" stroke-linecap="round"><path d="M60 64 V112"/><path d="M60 112 L48 158"><animate attributeName="d" values="M60 112 L48 158;M60 112 L72 158;M60 112 L48 158" dur=".6s" repeatCount="indefinite"/></path><path d="M60 112 L72 158"><animate attributeName="d" values="M60 112 L72 158;M60 112 L48 158;M60 112 L72 158" dur=".6s" repeatCount="indefinite"/></path><path d="M60 76 L46 100 M60 76 L74 100"/></g><circle cx="60" cy="52" r="10" fill="#1D63D8"/></g></svg>`,
+  din: `<svg viewBox="0 0 300 180" class="figsvg" aria-hidden="true"><rect x="0" y="160" width="300" height="20" fill="#E8F0FE"/>
+    <g stroke="#486581" stroke-width="5" fill="none" stroke-linecap="round"><path d="M70 160 V110 H120 V160"/></g>
+    <g fill="none" stroke="#1D63D8" stroke-width="7" stroke-linecap="round"><path d="M95 56 V108 L140 110 L140 158"/><path d="M95 70 L96 104 L134 104"/></g><circle cx="95" cy="44" r="10" fill="#1D63D8"/>
+    <rect x="134" y="92" width="22" height="26" rx="4" fill="#102A43"/>
+    <circle cx="220" cy="80" r="40" fill="#fff" stroke="#D9E2EC" stroke-width="3"/><text x="220" y="112" text-anchor="middle" font-size="11" fill="#486581">kg</text>
+    <line x1="220" y1="80" x2="190" y2="80" stroke="#E4572E" stroke-width="4" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" values="0 220 80;150 220 80;150 220 80;0 220 80" keyTimes="0;.4;.6;1" dur="3s" repeatCount="indefinite"/></line></svg>`,
+  eva: `<svg viewBox="0 0 300 180" class="figsvg" aria-hidden="true">
+    <defs><linearGradient id="evag" x1="0" x2="1"><stop offset="0" stop-color="#0E9F8E"/><stop offset=".5" stop-color="#F59E0B"/><stop offset="1" stop-color="#C2272D"/></linearGradient></defs>
+    <rect x="30" y="80" width="240" height="16" rx="8" fill="url(#evag)"/>
+    ${[0,1,2,3,4,5,6,7,8,9,10].map(n=>`<text x="${30+n*24}" y="120" text-anchor="middle" font-size="11" fill="#486581">${n}</text>`).join('')}
+    <text x="30" y="66" font-size="12" fill="#486581">Sem dor</text><text x="270" y="66" text-anchor="end" font-size="12" fill="#486581">Pior dor imaginável</text>
+    <circle cx="30" cy="88" r="12" fill="#fff" stroke="#102A43" stroke-width="3"><animate attributeName="cx" values="30;174;174;30" keyTimes="0;.4;.7;1" dur="4s" repeatCount="indefinite"/></circle></svg>`
+};
+
+/* ---------- definições dos testes ---------- */
+const BERG_ITEMS = ['Sentado para em pé','Em pé sem apoio','Sentado sem apoio','Em pé para sentado','Transferências','Em pé com olhos fechados','Em pé com pés juntos','Alcançar à frente com braço estendido','Pegar objeto do chão','Virar-se para olhar para trás','Girar 360 graus','Colocar pés alternados no degrau','Em pé com um pé à frente','Em pé sobre uma perna'];
+const TESTDEF = {
+  berg:{ license:false, source:'Escala de Equilíbrio de Berg (Berg et al., 1992) · domínio público', kind:'items',
+    prep:['Cadeira com braços e cadeira sem braços','Banquinho ou degrau','Régua e cronômetro'],
+    say:['Cada um dos 14 itens é pontuado de 0 a 4, conforme os critérios do formulário oficial','O total vai de 0 a 56 pontos'],
+    calc:v=>({value:v, unit:'pontos', hi:v<45, label:v<45?'Maior risco de queda':'Abaixo do ponto de corte de risco', detail:`${v} de 56 pontos`, rule:'Berg (1992): total abaixo de 45 indica maior risco de queda.'}) },
+  tc6:{ license:false, source:'ATS Statement: Guidelines for the Six-Minute Walk Test (2002) · equação de Enright & Sherrill (1998)', kind:'walk',
+    prep:['Corredor plano de 30 metros, marcado a cada 3 m','Cones nas extremidades','Cronômetro, cadeira próxima e oxímetro'],
+    say:['O paciente caminha o máximo que conseguir em 6 minutos, ida e volta no corredor','Pode diminuir o ritmo ou parar se precisar, e volta a andar assim que puder','O avaliador não caminha junto'],
+    calc:(d,x)=>{ const pred = x.sex==='M' ? 7.57*x.h - 5.02*x.age - 1.76*x.w - 309 : 2.11*x.h - 2.29*x.w - 5.78*x.age + 667; const pct=Math.round(d/pred*100);
+      return {value:d, unit:'m', hi:null, label:`${pct}% do previsto`, detail:`${d} m caminhados · previsto ${Math.round(pred)} m`, rule:'Previsto pela equação de Enright & Sherrill (1998) para adultos de 40 a 80 anos. A interpretação é do fisioterapeuta.'}; } },
+  din:{ license:false, source:'Dinamometria de preensão palmar · pontos de corte EWGSOP2 (2019)', kind:'grip',
+    prep:['Dinamômetro calibrado','Paciente sentado, cotovelo a 90°','Três tentativas por mão, com descanso entre elas'],
+    say:['Aperte o mais forte que conseguir por alguns segundos','Repita três vezes em cada mão'],
+    calc:(v,x)=>{ const cut=x.sex==='M'?27:16; return {value:v, unit:'kg', hi:v<cut, label:v<cut?'Força de preensão baixa':'Força de preensão acima do corte', detail:`Melhor tentativa: ${v} kg · corte ${cut} kg (${x.sex==='M'?'homens':'mulheres'})`, rule:'EWGSOP2: preensão abaixo de 27 kg (homens) ou 16 kg (mulheres) indica força baixa e sugere investigar sarcopenia.'}; } },
+  eva:{ license:false, source:'Escala visual analógica de dor (0 a 10)', kind:'scale',
+    prep:['Escala impressa ou na tela, de 0 a 10'],
+    say:['Mostre ao paciente: 0 é sem dor e 10 é a pior dor imaginável','Peça para marcar a intensidade da dor agora'],
+    calc:v=>({value:v, unit:'/10', hi:null, label:`Dor relatada: ${v}/10`, detail:'Registro de dor autorrelatada', rule:'A escala registra a dor relatada. Não há classificação automática.'}) },
+  mif:{ license:true, source:'Medida de Independência Funcional (MIF / FIM®)', kind:'locked' }
+};
+const PAT = {age:72, sex:'F', h:158, w:64};
+
+function videoPanel(id){
+  const v=S.videos[id];
+  return `<div class="panel">
+    <h2>Vídeo da execução</h2>
+    <label class="ck"><input type="checkbox" id="vcons" ${S.vcons[id]?'checked':''} data-vid="${id}"> Paciente autorizou a gravação (termo de uso de imagem)</label>
+    <div id="vbox-${id}" style="margin:10px 0">${v?`<video src="${v.url}" controls playsinline style="width:100%;border-radius:10px;background:#000"></video><small style="color:var(--muted)">${esc(v.name)} · anexado a esta avaliação</small>`:'<div class="vempty">Nenhum vídeo anexado</div>'}</div>
+    <video id="vlive-${id}" muted playsinline style="width:100%;border-radius:10px;background:#000;display:none"></video>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" data-rec="${id}" ${S.vcons[id]?'':'disabled'}>${S.recOn?'■ Parar gravação':'● Gravar com a câmera'}</button>
+      <label class="btn" style="margin:0" aria-disabled="${!S.vcons[id]}"><input type="file" accept="video/*" data-vup="${id}" style="display:none" ${S.vcons[id]?'':'disabled'}>Enviar vídeo do celular</label>
+    </div>
+    <small style="color:var(--muted);display:block;margin-top:8px">No protótipo, o vídeo fica só neste navegador. Na versão final, vai para armazenamento privado, ligado ao prontuário.</small>
+  </div>`;
+}
+
+function testView(id){
+  const T=TESTDEF[id], meta=TESTS.find(t=>t.id===id);
+  if(T.kind==='locked') return `
+    <p><a href="#/testes">← Testes</a></p>
+    <div class="head"><div><h1>${esc(meta.name)}</h1><p class="sub">Instrumento licenciado</p></div></div>
+    <div class="panel lock"><h2>🔒 Requer licença para habilitar</h2>
+      <p>A MIF (FIM®) é um instrumento de uso restrito. A licença é concedida pela UDSMR, hoje parte da Netsmart, e o aplicador precisa de certificação.</p>
+      <dl class="meta"><dt>Licenciante</dt><dd>UDSMR / Netsmart</dd><dt>Valor</dt><dd>Não publicado: varia conforme o tipo de uso (sob consulta)</dd><dt>Exigência</dt><dd>Treinamento e certificação do aplicador</dd></dl>
+      <p style="font-size:14px;color:var(--ink2)">Quando a clínica tiver a licença, o EvoHealth habilita a aplicação guiada no mesmo padrão dos outros testes.</p>
+      <button class="btn pri" data-act="lic">Tenho a licença: solicitar habilitação</button></div>`;
+  const d=S.tdraft[id]=S.tdraft[id]||{chk:[],val:'',items:Array(14).fill(''),grip:{D:['','',''],E:['','','']},laps:0,extra:0,sex:PAT.sex};
+  let collect='';
+  if(T.kind==='items') collect=`<div class="bergitems">${BERG_ITEMS.map((n,k)=>`<label><span>${k+1}. ${n}</span><select data-bi="${k}"><option value="">–</option>${[4,3,2,1,0].map(s=>`<option ${String(d.items[k])===String(s)?'selected':''}>${s}</option>`).join('')}</select></label>`).join('')}</div>
+     <p style="font-size:13px;color:var(--muted)">Critérios de cada item no formulário oficial da escala.</p>`;
+  if(T.kind==='walk') collect=`<div class="timer big2" id="t6">${S.t6run||S.t6ms?mmss(360000-S.t6ms):'6:00'}</div>
+     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button class="btn pri" data-act="t6start" ${S.t6run?'disabled':''}>▶ Iniciar 6 min</button><button class="btn" data-act="t6stop" ${S.t6run?'':'disabled'}>■ Encerrar</button><button class="btn" data-act="lap">+ Volta (60 m)</button></div>
+     <div class="dose"><div><label>Voltas completas</label><input value="${d.laps}" readonly></div><div><label for="xtra">Metros extras</label><input id="xtra" type="number" min="0" max="59" value="${d.extra}"></div><div><label>Distância</label><input id="dist" value="${d.laps*60+(+d.extra||0)} m" readonly></div></div>`;
+  if(T.kind==='grip') collect=`<div class="dose"><div><label for="gsex">Sexo</label><select id="gsex"><option value="F" ${d.sex==='F'?'selected':''}>Feminino</option><option value="M" ${d.sex==='M'?'selected':''}>Masculino</option></select></div></div>
+     ${['D','E'].map(h=>`<div style="margin-top:10px"><b>Mão ${h==='D'?'direita':'esquerda'}</b><div class="dose">${[0,1,2].map(k=>`<div><label>Tentativa ${k+1} (kg)</label><input inputmode="decimal" data-g="${h}${k}" value="${d.grip[h][k]}"></div>`).join('')}</div></div>`).join('')}`;
+  if(T.kind==='scale') collect=`<label for="evar">Dor relatada agora: <b id="evav">${d.val===''?'–':d.val}</b></label><input id="evar" type="range" min="0" max="10" step="1" value="${d.val===''?0:d.val}" style="width:100%">`;
+  const res=resultFor(id);
+  const hist=S.tres[id]||[];
+  return `
+  <p><a href="#/testes">← Testes</a></p>
+  <div class="head"><div><h1>Aplicação guiada · ${esc(meta.name)}</h1><p class="sub">${PATIENT} · ${PAT.age} anos · Aplicador: Dra. Ana Silva · ${esc(T.source)}</p></div></div>
+  <div class="two">
+   <div>
+    <div class="panel"><h2>Demonstração do teste</h2><div class="tugdemo">${TEST_ANIM[id]}</div><small style="color:var(--muted)">Animação ilustrativa. Na versão final, entra o vídeo gravado e revisado por fisioterapeuta.</small></div>
+    <div class="panel"><h2>1. Preparação</h2>${T.prep.map((c,k)=>`<label class="ck"><input type="checkbox" data-tchk="${k}" ${d.chk[k]?'checked':''}> ${c}</label>`).join('')}
+      <h2 style="margin-top:16px">2. Orientação</h2><ul style="margin:0;padding-left:20px">${T.say.map(s=>`<li>${s}</li>`).join('')}</ul></div>
+    ${videoPanel(id)}
+   </div>
+   <div>
+    <div class="panel"><h2>3. Registro</h2>${collect}<div id="tresbox">${resHtml(res)}</div>
+      <div class="err" id="gterr" role="alert"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn pri" data-act="gfinal" data-t="${id}">Finalizar avaliação</button></div></div>
+    ${hist.length?`<div class="panel"><h2>Histórico</h2>${hist.map(h=>`<div class="row" style="padding:8px 10px"><div class="info"><b>${h.date}</b> · ${h.detail}</div><span class="status ${h.hi===true?'s-no':h.hi===false?'s-ok':'s-pend'}">${h.label}</span></div>`).join('')}</div>`:''}
+   </div>
+  </div>`;
+}
+const mmss = ms => { const s=Math.max(0,Math.ceil(ms/1000)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
+function resultFor(id){
+  const T=TESTDEF[id], d=S.tdraft[id]; if(!d) return null;
+  if(T.kind==='items'){ if(d.items.some(x=>x==='')) return null; return T.calc(d.items.reduce((a,b)=>a+(+b),0)); }
+  if(T.kind==='walk'){ const m=d.laps*60+(+d.extra||0); return m>0?T.calc(m,PAT):null; }
+  if(T.kind==='grip'){ const all=[...d.grip.D,...d.grip.E].map(v=>parseFloat(String(v).replace(',','.'))).filter(v=>v>0); return all.length?T.calc(Math.max(...all),{sex:d.sex}):null; }
+  if(T.kind==='scale'){ return d.val===''?null:T.calc(+d.val); }
+}
+function resHtml(r){ if(!r) return '<p style="color:var(--muted);margin:12px 0 0">O resultado aparece assim que os dados forem registrados.</p>';
+  const cls=r.hi===true?'hi':r.hi===false?'lo':'neu';
+  return `<div class="risk ${cls}"><b>${r.label}</b><span>${r.detail}</span><small>${r.rule} Apoio à decisão: a interpretação final é do fisioterapeuta.</small></div>`; }
+
+/* ---------- mapa e rota da agenda ---------- */
+const CLINIC={name:'Clínica (Vila Mariana)',lat:-23.5880,lng:-46.6340};
+function km(a,b){const R=6371,t=x=>x*Math.PI/180,dl=t(b.lat-a.lat),dg=t(b.lng-a.lng);const h=Math.sin(dl/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h))*1.35;}
+function routeLen(arr){let s=0,p=CLINIC;for(const x of arr){s+=km(p,x);p=x;}return s;}
+function perms(a){if(a.length<=1)return[a];return a.flatMap((x,i)=>perms([...a.slice(0,i),...a.slice(i+1)]).map(p=>[x,...p]));}
+function homeVisits(){return S.agenda.filter(a=>a.day===S.day&&a.lat&&a.st!=='falta'&&a.st!=='done').sort((a,b)=>a.t.localeCompare(b.t));}
+function bestRoute(){const h=homeVisits(); if(h.length<2) return null; let best=h,bl=routeLen(h); for(const p of perms(h)){const l=routeLen(p); if(l<bl-0.01){best=p;bl=l;}} return {cur:h,curL:routeLen(h),best,bestL:bl};}
+function mapPanel(){
+  const r=bestRoute(), h=homeVisits();
+  if(!h.length) return `<div class="panel"><h2>Mapa do dia</h2><p style="margin:0;color:var(--muted)">Nenhum atendimento domiciliar neste dia.</p></div>`;
+  const save=r?r.curL-r.bestL:0, mins=Math.round(save/25*60);
+  const order=r&&save>0.05?r.best:h;
+  const gm='https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+CLINIC.lat+','+CLINIC.lng+'&destination='+order[order.length-1].lat+','+order[order.length-1].lng+(order.length>1?'&waypoints='+order.slice(0,-1).map(x=>x.lat+','+x.lng).join('|'):'');
+  return `<div class="panel"><h2>Mapa inteligente · visitas domiciliares</h2>
+    <div id="map" role="img" aria-label="Mapa com a clínica e ${h.length} visitas domiciliares do dia"></div>
+    ${r&&save>0.05?`<div class="sugg"><b>Sugestão de sequência</b><ol>${r.best.map(x=>`<li>${esc(x.p)} · ${esc(x.place.replace('Domicílio · ',''))}</li>`).join('')}</ol>
+      <p>Ordem atual: ${r.curL.toFixed(1)} km · sugerida: ${r.bestL.toFixed(1)} km. <b>Economia de ${save.toFixed(1)} km (cerca de ${mins} min).</b></p>
+      <button class="btn pri" data-act="applyroute">Aplicar sugestão aos horários</button></div>`:`<p class="okmsg" style="margin:10px 0 0">A sequência do dia já é a mais curta (${(r?r.curL:routeLen(h)).toFixed(1)} km).</p>`}
+    <a class="btn" style="margin-top:10px" href="${gm}" target="_blank" rel="noopener">Abrir rota no Google Maps ↗</a>
+    <small style="display:block;color:var(--muted);margin-top:6px">Distâncias estimadas em linha reta com fator de trânsito urbano. Endereços fictícios.</small></div>`;
+}
+let LMAP=null;
+function drawMap(){
+  const el=document.getElementById('map'); if(!el||!window.L) return;
+  if(LMAP){LMAP.remove();LMAP=null;}
+  const r=bestRoute(), h=homeVisits(); const order=r&&r.curL-r.bestL>0.05?r.best:h;
+  LMAP=L.map(el,{scrollWheelZoom:false}).setView([CLINIC.lat,CLINIC.lng],13);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(LMAP);
+  const ic=(t,c)=>L.divIcon({className:'',html:`<div class="pin" style="background:${c}">${t}</div>`,iconSize:[28,28],iconAnchor:[14,14]});
+  L.marker([CLINIC.lat,CLINIC.lng],{icon:ic('C','#102A43')}).addTo(LMAP).bindPopup(CLINIC.name);
+  order.forEach((x,k)=>L.marker([x.lat,x.lng],{icon:ic(k+1,'#1D63D8')}).addTo(LMAP).bindPopup(`<b>${esc(x.p)}</b><br>${x.t} · ${esc(x.place)}`));
+  const pts=[[CLINIC.lat,CLINIC.lng],...order.map(x=>[x.lat,x.lng])];
+  L.polyline(pts,{color:'#0E9F8E',weight:4,dashArray:'8 6'}).addTo(LMAP);
+  LMAP.fitBounds(pts,{padding:[44,44]});
+}
+
 /* ---------- roteamento ---------- */
 let timer=null, secs=0;
 function render(){
@@ -514,17 +715,28 @@ function render(){
     a.classList.toggle('on',a.dataset.k===(map[k]||k)); a.toggleAttribute('aria-current',a.dataset.k===(map[k]||k));
   });
   $('#view').innerHTML=fn(arg);
+  if(k==='agenda'||!views[k]) setTimeout(drawMap,0);
 }
-addEventListener('hashchange',()=>{S.exStep=0;clearInterval(timer);timer=null;secs=0;S.tugRun=false;render();$('#view').focus();});
+addEventListener('hashchange',()=>{S.exStep=0;clearInterval(timer);timer=null;secs=0;S.tugRun=false;S.t6run=false;render();$('#view').focus();});
 
 /* ---------- interações ---------- */
+const curArg=()=>(location.hash.split('/')[2]||'');
+function refreshRes(){const id=curArg(); const box=$('#tresbox'); if(box&&TESTDEF[id]) box.innerHTML=resHtml(resultFor(id));}
 document.addEventListener('input',ev=>{
-  const t=ev.target;
+  const t=ev.target; const td=S.tdraft[curArg()];
+  if(td){ if(t.dataset.g){td.grip[t.dataset.g[0]][+t.dataset.g[1]]=t.value; refreshRes();}
+    if(t.id==='xtra'){td.extra=t.value; const di=$('#dist'); if(di) di.value=(td.laps*60+(+t.value||0))+' m'; refreshRes();}
+    if(t.id==='evar'){td.val=t.value; $('#evav').textContent=t.value; refreshRes();} }
   if(t.id==='q'){S.q=t.value;render();const q=$('#q');q.focus();q.setSelectionRange(q.value.length,q.value.length);}
   if(t.dataset.f){const it=S.presc.items[+t.dataset.i]; it[t.dataset.f]=t.type==='number'?(t.value===''?'':Number(t.value)):t.value;}
   if(t.id==='raw'||t.id==='tobs'||t.id==='aid'){const d=S.tug.draft; if(t.id==='raw'){d.raw=t.value; const rb=$('#riskbox'); if(rb) rb.innerHTML=riskHtml(riskOf(parseFloat(String(t.value).replace(',','.'))));} if(t.id==='tobs')d.obs=t.value; if(t.id==='aid')d.aid=t.value;}
 });
-document.addEventListener('change',ev=>{const t=ev.target; if(t.dataset.chk!==undefined){S.tug.draft.chk[+t.dataset.chk]=t.checked;} if(t.dataset.f==='side'){S.presc.items[+t.dataset.i].side=t.value;} if(t.id==='aid'){S.tug.draft.aid=t.value;}});
+document.addEventListener('change',ev=>{const t=ev.target; const td=S.tdraft[curArg()];
+  if(td&&t.dataset.bi!==undefined){td.items[+t.dataset.bi]=t.value; refreshRes();}
+  if(td&&t.id==='gsex'){td.sex=t.value; refreshRes();}
+  if(td&&t.dataset.tchk!==undefined){td.chk[+t.dataset.tchk]=t.checked;}
+  if(t.dataset.vid&&t.id==='vcons'){S.vcons[t.dataset.vid]=t.checked; render(); return;}
+  if(t.dataset.vup&&t.files&&t.files[0]){const f=t.files[0]; if(f.size>200*1024*1024){toast('Vídeo muito grande (máximo 200 MB).');return;} S.videos[t.dataset.vup]={url:URL.createObjectURL(f),name:f.name}; render(); toast('Vídeo anexado.'); return;} if(t.dataset.chk!==undefined){S.tug.draft.chk[+t.dataset.chk]=t.checked;} if(t.dataset.f==='side'){S.presc.items[+t.dataset.i].side=t.value;} if(t.id==='aid'){S.tug.draft.aid=t.value;}});
 document.addEventListener('submit',ev=>{
   ev.preventDefault();
   const mode=ev.submitter&&ev.submitter.dataset.save; let ok=true;
@@ -549,6 +761,17 @@ document.addEventListener('click',ev=>{
   else if(d.act==='tugstart'){S.tugRun=true; S.tug0=performance.now()-0; S.tugMs=0; render(); timer=setInterval(()=>{S.tugMs=performance.now()-S.tug0; const el=$('#tugt'); if(el) el.textContent=fmt(S.tugMs);},100);}
   else if(d.act==='tugstop'){clearInterval(timer);timer=null;S.tugRun=false; S.tugMs=performance.now()-S.tug0; const v=Math.round(S.tugMs/100)/10; S.tug.draft.raw=String(v).replace('.',','); render(); toast('Tempo registrado: '+fmt(S.tugMs));}
   else if(d.act==='tugreset'){S.tugMs=0; S.tug.draft.raw=''; render();}
+  else if(d.rec){toggleRec(d.rec);}
+  else if(d.act==='t6start'){S.t6run=true; S.t60=performance.now(); S.t6ms=0; render(); clearInterval(timer); timer=setInterval(()=>{S.t6ms=performance.now()-S.t60; const el=$('#t6'); if(el) el.textContent=mmss(360000-S.t6ms); if(S.t6ms>=360000){clearInterval(timer);timer=null;S.t6run=false;render();toast('6 minutos: peça para o paciente parar onde está e registre os metros extras.');}},250);}
+  else if(d.act==='t6stop'){clearInterval(timer);timer=null;S.t6run=false;render();toast('Teste encerrado em '+mmss(S.t6ms)+' de uso. Registre a distância.');}
+  else if(d.act==='lap'){const td=S.tdraft.tc6; td.laps++; render();}
+  else if(d.act==='gfinal'){const id=d.t, r=resultFor(id), td=S.tdraft[id], err=$('#gterr');
+    if(TESTDEF[id].prep.some((_,k)=>!td.chk[k])){err.textContent='Conclua o checklist de preparação.';return;}
+    if(!r){err.textContent=id==='berg'?'Pontue os 14 itens para finalizar.':'Registre a medida para finalizar.';return;}
+    (S.tres[id]=S.tres[id]||[]).unshift({date:new Date().toLocaleDateString('pt-BR'),label:r.label,detail:r.detail,hi:r.hi,video:!!S.videos[id]});
+    S.tdraft[id]=null; render(); toast('Avaliação finalizada'+(S.videos[id]?' com vídeo anexado':'')+'.');}
+  else if(d.act==='lic'){toast('Pedido registrado. A habilitação é feita após conferirmos a licença da clínica.');}
+  else if(d.act==='applyroute'){const r=bestRoute(); if(!r) return; const slots=r.cur.map(x=>x.t); r.best.forEach((x,k)=>x.t=slots[k]); render(); toast('Horários das visitas reorganizados. Avise os pacientes pelo WhatsApp.');}
   else if(d.tab){S.tab=d.tab;render();}
   else if(d.filt){S.filt=d.filt;render();}
   else if(d.fav){S.favs.has(d.fav)?S.favs.delete(d.fav):S.favs.add(d.fav);render();}
@@ -595,6 +818,18 @@ function agForm(title,a,cb){
     const clash=S.agenda.find(x=>x!==a&&x.day===f.day&&x.t===f.t&&x.st!=='falta');
     if(clash){$('#agerr').textContent='Conflito: '+clash.p+' já está agendado nesse horário.';return;}
     L.innerHTML=''; cb(f); render(); toast('Agendamento salvo. Lembrete de confirmação programado.');};
+}
+let REC=null;
+async function toggleRec(id){
+  if(REC){REC.mr.stop(); return;}
+  if(!navigator.mediaDevices||!window.MediaRecorder){toast('Este navegador não grava vídeo. Use "Enviar vídeo do celular".');return;}
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+    const live=$('#vlive-'+id); live.srcObject=st; live.style.display='block'; live.play();
+    const mr=new MediaRecorder(st); const ch=[]; mr.ondataavailable=e=>e.data.size&&ch.push(e.data);
+    mr.onstop=()=>{st.getTracks().forEach(t=>t.stop()); const blob=new Blob(ch,{type:mr.mimeType||'video/webm'}); S.videos[id]={url:URL.createObjectURL(blob),name:'Gravação '+new Date().toLocaleTimeString('pt-BR').slice(0,5)}; REC=null; S.recOn=false; render(); toast('Gravação anexada à avaliação.');};
+    REC={mr}; S.recOn=true; mr.start(); const b=document.querySelector('[data-rec="'+id+'"]'); if(b) b.textContent='■ Parar gravação';
+  }catch(e){toast('Não foi possível acessar a câmera. Verifique a permissão do navegador.');}
 }
 function modal(title,lab,cb){
   const L=$('#layer'); L.innerHTML=`<div class="modal-bg"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">${title}</h2>
