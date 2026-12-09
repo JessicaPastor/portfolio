@@ -135,6 +135,8 @@ svg.chart{width:100%;height:220px}
 #map{height:280px;border-radius:10px;border:1px solid var(--line);margin-bottom:10px}
 .pin{width:28px;height:28px;border-radius:50%;color:#fff;font:700 13px Inter;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .sugg{background:var(--teal2);border:1px solid #A7E3DA;border-radius:10px;padding:12px 14px}.sugg ol{margin:6px 0;padding-left:20px}.sugg p{margin:6px 0 10px;font-size:14px}
+.modal.wide{max-width:560px;max-height:90vh;overflow:auto}
+.pklist{display:grid;gap:2px;margin-bottom:10px}
 @media (max-width:760px){
   aside{width:100%;flex:1 1 100%;padding:12px}
   aside nav{display:flex;overflow-x:auto;gap:4px} aside nav a{white-space:nowrap}
@@ -203,7 +205,7 @@ const S = {
   ],
   sessionSaved:false,
   tug:{history:[{date:'14/10/2026', v:'v1', raw:14.2, aid:'Bengala'},{date:'11/11/2026', v:'v1', raw:12.8, aid:'Bengala'}], draft:null},
-  tugMs:0, tugRun:false, day:2, agSeq:20, videos:{}, vcons:{}, tdraft:{}, tres:{}, recOn:false, t6ms:0, t6run:false,
+  tugMs:0, tugRun:false, day:2, agSeq:20, videos:{}, vcons:{}, tdraft:{}, tres:{}, sessTests:['tug'], sessDone:{}, sessPatient:'', recOn:false, t6ms:0, t6run:false,
   agenda:[
     {id:1,day:2,t:'08:00',dur:50,p:'Carlos Souza',type:'Sessão · lombalgia',place:'Sala 1',st:'done'},
     {id:2,day:2,t:'09:00',dur:50,p:'Maria Oliveira',type:'Reavaliação TUG',place:'Sala 1',st:'conf'},
@@ -220,6 +222,7 @@ const S = {
   ]
 };
 const exById = id => EX.find(e=>e.id===id);
+const sessEx = it => it.custom ? {id:null,name:it.name,obj:'Outro',reg:''} : exById(it.ex);
 const $ = (s,el=document)=>el.querySelector(s);
 const CUT=12; // CDC STEADI: idoso com TUG >= 12 s tem risco de queda
 function riskOf(v){ if(!(v>0)) return null; return v>=CUT ? {cls:'s-no',short:'Risco aumentado',v} : {cls:'s-ok',short:'Abaixo do corte',v}; }
@@ -323,27 +326,46 @@ prescricao(){
 atendimento(){
   const c=s=>S.session.filter(x=>x.st===s).length;
   const lab={pend:['Pendente','s-pend'],exec:['Em execução','s-exec'],ok:['Realizado','s-ok'],ad:['Adaptado','s-ad'],no:['Não realizado','s-no']};
+  const pending=S.session.some(x=>x.st==='pend'||x.st==='exec');
+  const lock=S.sessionSaved?'disabled':'';
   return `
-  <div class="head"><div><h1>Atendimento · ${PATIENT}</h1><p class="sub">UI-EX-04 · Smart Session · aba Exercícios</p></div>
-  <span class="status s-exec">Em andamento</span></div>
-  <div class="list">${S.session.map((it,i)=>{const e=exById(it.ex);const [l,cl]=lab[it.st];return `
-    <div class="row"><div class="mini">${ICON(e.obj).replace(/46/g,'28')}</div>
-    <div class="info"><b>${esc(e.name)}</b><br><small>${it.sets} séries × ${it.reps?it.reps+' repetições':it.time}</small>${it.note?`<br><small>Obs.: ${esc(it.note)}</small>`:''}</div>
-    <span class="status ${cl}">${l}</span>
-    <div style="display:flex;gap:6px;flex-wrap:wrap">
-      <a class="btn" href="#/execucao/${i}">Execução orientada</a>
-      <button class="btn" data-st="ok" data-i="${i}" ${S.sessionSaved?'disabled':''}>Realizado</button>
-      <button class="btn" data-st="ad" data-i="${i}" ${S.sessionSaved?'disabled':''}>Adaptado</button>
-      <button class="btn" data-st="no" data-i="${i}" ${S.sessionSaved?'disabled':''}>Não realizado</button>
-    </div></div>`}).join('')}</div>
-  <div class="summary"><div><b>${S.session.length}</b>Prescritos</div><div><b>${c('ok')}</b>Realizados</div><div><b>${c('ad')}</b>Adaptados</div><div><b>${c('no')}</b>Não realizados</div></div>
-  ${S.sessionSaved?`<p class="okmsg">Exercícios salvos no registro clínico da sessão. Para corrigir, registre um adendo.</p>`:
-  `<button class="btn ok" data-act="finsession" ${S.session.some(x=>x.st==='pend'||x.st==='exec')?'disabled title="Defina o status de todos os exercícios"':''}>✓ Finalizar e salvar no registro</button>
-  ${S.session.some(x=>x.st==='pend'||x.st==='exec')?'<p style="color:var(--muted);font-size:13px">Defina o status de todos os exercícios para finalizar.</p>':''}`}`;
+  <div class="head"><div><h1>Atendimento · ${esc(S.sessPatient||PATIENT)}</h1><p class="sub">Sessão de hoje · escolha os exercícios e os testes desta sessão</p></div>
+  <span class="status ${S.sessionSaved?'s-ok':'s-exec'}">${S.sessionSaved?'Sessão salva':'Em andamento'}</span></div>
+
+  <div class="panel">
+    <div class="head" style="margin-bottom:12px"><h2 style="margin:0">Exercícios da sessão</h2>
+      ${S.sessionSaved?'':'<button class="btn pri" data-act="pickex">+ Adicionar exercício</button>'}</div>
+    <div class="list">${S.session.length? S.session.map((it,i)=>{const e=sessEx(it);const [l,cl]=lab[it.st];return `
+      <div class="row"><div class="mini">${it.custom?'<b style="color:var(--blue);font-size:12px">OUTRO</b>':ICON(e.obj).replace(/46/g,'28')}</div>
+      <div class="info"><b>${esc(e.name)}</b>${it.custom?' <span class="tag a">Outro</span>':''}<br><small>${it.sets} séries × ${it.reps?it.reps+' repetições':esc(it.time||'—')}</small>${it.custom&&it.desc?`<br><small>${esc(it.desc)}</small>`:''}${it.note?`<br><small>Obs.: ${esc(it.note)}</small>`:''}</div>
+      <span class="status ${cl}">${l}</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <a class="btn" href="#/execucao/${i}">Execução orientada</a>
+        <button class="btn" data-st="ok" data-i="${i}" ${lock}>Realizado</button>
+        <button class="btn" data-st="ad" data-i="${i}" ${lock}>Adaptado</button>
+        <button class="btn" data-st="no" data-i="${i}" ${lock}>Não realizado</button>
+        ${!S.sessionSaved&&it.st==='pend'?`<button class="btn" data-rmses="${i}" aria-label="Remover ${esc(e.name)} da sessão">✕</button>`:''}
+      </div></div>`}).join('') : '<div class="vempty">Nenhum exercício nesta sessão. Adicione da biblioteca ou descreva outro.</div>'}</div>
+  </div>
+
+  <div class="panel">
+    <h2>Testes da sessão</h2>
+    <div class="chips" role="group" aria-label="Escolher testes">${TESTS.map(t=>`<button class="chip" data-seltest="${t.id}" aria-pressed="${S.sessTests.includes(t.id)}" ${t.lic||S.sessionSaved?'disabled':''} ${t.lic?'title="Requer licença"':''}>${esc(t.name.split(' · ')[0])}${t.lic?' 🔒':''}</button>`).join('')}</div>
+    ${S.sessTests.length?`<div class="list">${S.sessTests.map(id=>{const t=TESTS.find(x=>x.id===id), done=S.sessDone[id];return `
+      <div class="row"><div class="info"><b>${esc(t.name)}</b><br><small>${t.cat} · ${t.dur}</small></div>
+      <span class="status ${done?'s-ok':'s-pend'}">${done?'Aplicado':'A aplicar'}</span>
+      <a class="btn ${done?'':'pri'}" href="#/aplicar/${id}">${done?'Ver resultado':'Aplicar agora'}</a></div>`}).join('')}</div>`:'<p style="margin:0;color:var(--muted)">Selecione os testes que vai aplicar hoje. O resultado fica salvo nesta sessão.</p>'}
+  </div>
+
+  <div class="summary"><div><b>${S.session.length}</b>Exercícios</div><div><b>${c('ok')+c('ad')}</b>Feitos</div><div><b>${c('no')}</b>Não realizados</div><div><b>${Object.keys(S.sessDone).filter(k=>S.sessTests.includes(k)).length}/${S.sessTests.length}</b>Testes aplicados</div></div>
+  ${S.sessionSaved?`<p class="okmsg">Sessão salva no registro clínico. Para corrigir, registre um adendo.</p>`:
+  `<button class="btn ok" data-act="finsession" ${pending||!S.session.length?'disabled':''}>✓ Finalizar e salvar no registro</button>
+  ${pending?'<p style="color:var(--muted);font-size:13px">Defina o status de todos os exercícios para finalizar.</p>':''}
+  ${S.sessTests.some(id=>!S.sessDone[id])?'<p style="color:var(--amber);font-size:13px">Há testes selecionados ainda não aplicados. Eles ficam registrados como não aplicados.</p>':''}`}`;
 },
 execucao(i){
   const it=S.session[+i]; if(!it) return `<div class="panel">Item não encontrado.</div>`;
-  const e=exById(it.ex); S.exStep=S.exStep||0;
+  const e=sessEx(it); S.exStep=S.exStep||0;
   const steps=['Posição inicial','Execução','Finalização'];
   return `
   <p><a href="#/atendimento">← Voltar ao atendimento</a></p>
@@ -351,10 +373,10 @@ execucao(i){
   <button class="btn" data-act="large" aria-pressed="${document.body.classList.contains('large')}">A+ Texto maior</button></div>
   <div class="two">
     <div class="panel">
-      <div class="tugdemo">${figAnim(POSES[e.id])}</div>
+      ${it.custom?`<div class="panel" style="background:var(--blue2);border-color:#BFD3F7"><b>Descrição do fisioterapeuta</b><p style="margin:6px 0 0">${esc(it.desc)}</p></div>`:`<div class="tugdemo">${figAnim(POSES[e.id])}</div>`}
       <div class="step-n">Etapa ${S.exStep+1} de ${steps.length}</div>
       <h2 class="big" style="margin-top:6px">${steps[S.exStep]}</h2>
-      <div class="pending" style="margin:12px 0"><b>Instrução pendente de revisão</b>${PENDING}</div>
+      ${it.custom?'':`<div class="pending" style="margin:12px 0"><b>Instrução pendente de revisão</b>${PENDING}</div>`}
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn" data-step="-1" ${S.exStep===0?'disabled':''}>← Anterior</button>
         <button class="btn pri" data-step="1" ${S.exStep===steps.length-1?'disabled':''}>Próxima etapa →</button>
@@ -393,7 +415,7 @@ aplicar(id){
   const obs=['Passos curtos','Perda de equilíbrio','Ritmo lento e hesitante','Apoio em paredes','Arrastar os pés','Virada em bloco','Pouco balanço dos braços','Uso inadequado do auxílio'];
   const r=riskOf(parseFloat(String(d.raw).replace(',','.')));
   return `
-  <p><a href="#/testes">← Testes</a></p>
+  <p>${backLink('tug')}</p>
   <div class="head"><div><h1>Aplicação guiada · TUG</h1><p class="sub">UI-TS-02 · ${PATIENT} · 72 anos · Aplicador: Dra. Ana Silva · Protocolo CDC STEADI (2017)</p></div></div>
   <div class="two">
    <div>
@@ -640,7 +662,7 @@ function testView(id){
   const res=resultFor(id);
   const hist=S.tres[id]||[];
   return `
-  <p><a href="#/testes">← Testes</a></p>
+  <p>${backLink(id)}</p>
   <div class="head"><div><h1>Aplicação guiada · ${esc(meta.name)}</h1><p class="sub">${PATIENT} · ${PAT.age} anos · Aplicador: Dra. Ana Silva · ${esc(T.source)}</p></div></div>
   <div class="two">
    <div>
@@ -750,7 +772,7 @@ document.addEventListener('submit',ev=>{
   },500);
 });
 document.addEventListener('click',ev=>{
-  const st=ev.target.closest('[data-start]'); if(st){const a=S.agenda.find(x=>x.id==st.dataset.start); if(a) a.st='now';}
+  const st=ev.target.closest('[data-start]'); if(st){const a=S.agenda.find(x=>x.id==st.dataset.start); if(a){a.st='now'; if(S.sessPatient!==a.p){S.sessPatient=a.p; S.sessionSaved=false; S.sessDone={}; if(a.p!=='Maria Oliveira'){S.session=[]; S.sessTests=[];}}}}
   const b=ev.target.closest('button,[data-tab]'); if(!b) return; const d=b.dataset;
   if(d.day!==undefined){S.day=+d.day;render();}
   else if(d.conf){const a=S.agenda.find(x=>x.id==d.conf); b.disabled=true; setTimeout(()=>{a.st='conf';render();toast('Lembrete enviado e confirmação registrada (simulação).');},600);}
@@ -762,13 +784,16 @@ document.addEventListener('click',ev=>{
   else if(d.act==='tugstop'){clearInterval(timer);timer=null;S.tugRun=false; S.tugMs=performance.now()-S.tug0; const v=Math.round(S.tugMs/100)/10; S.tug.draft.raw=String(v).replace('.',','); render(); toast('Tempo registrado: '+fmt(S.tugMs));}
   else if(d.act==='tugreset'){S.tugMs=0; S.tug.draft.raw=''; render();}
   else if(d.rec){toggleRec(d.rec);}
+  else if(d.seltest){const a=S.sessTests,i=a.indexOf(d.seltest); i<0?a.push(d.seltest):a.splice(i,1); render();}
+  else if(d.rmses!==undefined){S.session.splice(+d.rmses,1); render();}
+  else if(d.act==='pickex'){pickEx();}
   else if(d.act==='t6start'){S.t6run=true; S.t60=performance.now(); S.t6ms=0; render(); clearInterval(timer); timer=setInterval(()=>{S.t6ms=performance.now()-S.t60; const el=$('#t6'); if(el) el.textContent=mmss(360000-S.t6ms); if(S.t6ms>=360000){clearInterval(timer);timer=null;S.t6run=false;render();toast('6 minutos: peça para o paciente parar onde está e registre os metros extras.');}},250);}
   else if(d.act==='t6stop'){clearInterval(timer);timer=null;S.t6run=false;render();toast('Teste encerrado em '+mmss(S.t6ms)+' de uso. Registre a distância.');}
   else if(d.act==='lap'){const td=S.tdraft.tc6; td.laps++; render();}
   else if(d.act==='gfinal'){const id=d.t, r=resultFor(id), td=S.tdraft[id], err=$('#gterr');
     if(TESTDEF[id].prep.some((_,k)=>!td.chk[k])){err.textContent='Conclua o checklist de preparação.';return;}
     if(!r){err.textContent=id==='berg'?'Pontue os 14 itens para finalizar.':'Registre a medida para finalizar.';return;}
-    (S.tres[id]=S.tres[id]||[]).unshift({date:new Date().toLocaleDateString('pt-BR'),label:r.label,detail:r.detail,hi:r.hi,video:!!S.videos[id]});
+    S.sessDone[id]=true; (S.tres[id]=S.tres[id]||[]).unshift({date:new Date().toLocaleDateString('pt-BR'),label:r.label,detail:r.detail,hi:r.hi,video:!!S.videos[id]});
     S.tdraft[id]=null; render(); toast('Avaliação finalizada'+(S.videos[id]?' com vídeo anexado':'')+'.');}
   else if(d.act==='lic'){toast('Pedido registrado. A habilitação é feita após conferirmos a licença da clínica.');}
   else if(d.act==='applyroute'){const r=bestRoute(); if(!r) return; const slots=r.cur.map(x=>x.t); r.best.forEach((x,k)=>x.t=slots[k]); render(); toast('Horários das visitas reorganizados. Avise os pacientes pelo WhatsApp.');}
@@ -793,7 +818,7 @@ document.addEventListener('click',ev=>{
   else if(d.act==='tfinal'){const dr=S.tug.draft, err=$('#terr'); const v=parseFloat(String(dr.raw).replace(',','.'));
     if(dr.chk.includes(false)){err.textContent='Conclua o checklist de preparação.';return;}
     if(!(v>0)){err.textContent='Informe o tempo medido em segundos.';return;}
-    b.disabled=true; S.tug.history.push({date:new Date().toLocaleDateString('pt-BR').slice(0,10),v:'v1',raw:Math.round(v*10)/10,aid:dr.aid}); S.tug.draft=null; toast('Avaliação finalizada com autoria e data.'); location.hash='#/resultado/tug';}
+    b.disabled=true; S.tug.history.push({date:new Date().toLocaleDateString('pt-BR').slice(0,10),v:'v1',raw:Math.round(v*10)/10,aid:dr.aid}); S.tug.draft=null; S.sessDone.tug=true; toast('Avaliação finalizada com autoria e data.'); location.hash='#/resultado/tug';}
   else if(d.act==='interp'){toast('Interpretação salva com autoria do profissional.');}
   else if(d.act==='pdf'||d.act==='novo'||d.act==='report'||d.act==='preview'){toast('Disponível na versão com backend. Este é um protótipo de interface.');}
   else if(b.id==='play'||b.id==='pp'){playMock();}
@@ -830,6 +855,33 @@ async function toggleRec(id){
     mr.onstop=()=>{st.getTracks().forEach(t=>t.stop()); const blob=new Blob(ch,{type:mr.mimeType||'video/webm'}); S.videos[id]={url:URL.createObjectURL(blob),name:'Gravação '+new Date().toLocaleTimeString('pt-BR').slice(0,5)}; REC=null; S.recOn=false; render(); toast('Gravação anexada à avaliação.');};
     REC={mr}; S.recOn=true; mr.start(); const b=document.querySelector('[data-rec="'+id+'"]'); if(b) b.textContent='■ Parar gravação';
   }catch(e){toast('Não foi possível acessar a câmera. Verifique a permissão do navegador.');}
+}
+const backLink = id => S.sessTests.includes(id) ? '<a href="#/atendimento">← Voltar ao atendimento</a>' : '<a href="#/testes">← Testes</a>';
+function pickEx(){
+  const inSes=new Set(S.session.filter(x=>!x.custom).map(x=>x.ex));
+  const L=$('#layer'); L.innerHTML=`<div class="modal-bg"><form class="modal wide" role="dialog" aria-modal="true" aria-labelledby="pt" id="pkf" novalidate><h2 id="pt">Adicionar à sessão</h2>
+   <div class="pklist">${EX.map(e=>`<label class="ck"><input type="checkbox" value="${e.id}" ${inSes.has(e.id)?'checked disabled':''}> ${esc(e.name)} <small style="color:var(--muted)">· ${e.obj}</small></label>`).join('')}
+   <label class="ck"><input type="checkbox" id="pkother"> <b>Outro exercício</b> <small style="color:var(--muted)">· descreva abaixo</small></label></div>
+   <div id="pkbox" hidden>
+     <label for="pkn">Nome do exercício</label><input id="pkn" style="width:100%" placeholder="Ex.: Marcha estacionária com apoio">
+     <label for="pkd" style="margin-top:8px">Descrição (como fazer, cuidados)</label><textarea id="pkd" placeholder="Descreva o exercício para o registro da sessão"></textarea>
+     <div class="dose"><div><label for="pks">Séries</label><input id="pks" type="number" min="1" value="2"></div><div><label for="pkr">Repetições</label><input id="pkr" type="number" min="0" value="10"></div><div><label for="pkt">ou tempo</label><input id="pkt" placeholder="Ex.: 30 s"></div></div>
+   </div>
+   <div class="dose" style="margin-top:8px"><div><label for="pss">Séries (biblioteca)</label><input id="pss" type="number" min="1" value="3"></div><div><label for="psr">Repetições (biblioteca)</label><input id="psr" type="number" min="1" value="10"></div></div>
+   <div class="err" id="pkerr" role="alert"></div>
+   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button type="button" class="btn" id="pkc">Cancelar</button><button type="submit" class="btn pri">Adicionar</button></div></form></div>`;
+  $('#pkother').onchange=e=>{$('#pkbox').hidden=!e.target.checked; if(e.target.checked) $('#pkn').focus();};
+  $('#pkc').onclick=()=>L.innerHTML='';
+  $('#pkf').onsubmit=ev=>{ev.preventDefault(); ev.stopPropagation();
+    const picked=[...L.querySelectorAll('.pklist input[value]:checked:not(:disabled)')].map(x=>x.value);
+    const other=$('#pkother').checked, sets=+$('#pss').value, reps=+$('#psr').value;
+    if(!picked.length&&!other){$('#pkerr').textContent='Escolha ao menos um exercício.';return;}
+    if(picked.length&&(!(sets>=1)||!(reps>=1))){$('#pkerr').textContent='Informe séries e repetições válidas.';return;}
+    if(other){const n=$('#pkn').value.trim(), d=$('#pkd').value.trim(); if(!n||!d){$('#pkerr').textContent='No "Outro", informe o nome e a descrição.';return;}
+      const os=+$('#pks').value, orp=+$('#pkr').value, ot=$('#pkt').value.trim(); if(!(os>=1)||(!(orp>=1)&&!ot)){$('#pkerr').textContent='No "Outro", informe séries e repetições ou tempo.';return;}
+      S.session.push({custom:true,name:n,desc:d,sets:os,reps:orp||0,time:ot,st:'pend',note:''});}
+    picked.forEach(id=>S.session.push({ex:id,sets,reps,st:'pend',note:''}));
+    L.innerHTML=''; render(); toast('Exercícios adicionados à sessão.');};
 }
 function modal(title,lab,cb){
   const L=$('#layer'); L.innerHTML=`<div class="modal-bg"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">${title}</h2>
