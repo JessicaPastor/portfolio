@@ -95,6 +95,34 @@ svg.chart{width:100%;height:220px}
 .modal{background:#fff;border-radius:12px;padding:22px;max-width:440px;width:100%}
 .toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;z-index:30;max-width:360px}
 .large main{font-size:18px}
+.ck{display:flex;gap:10px;align-items:center;font-weight:500;min-height:40px;font-size:15px;color:var(--ink)}
+.ck input{min-height:auto;width:20px;height:20px}
+.big2{font-size:52px;line-height:1.1}
+.risk{border-radius:10px;padding:14px;margin-top:14px;display:flex;flex-direction:column;gap:4px}
+.risk b{font-size:17px} .risk small{color:var(--ink2)}
+.risk.hi{background:var(--red2);border:1px solid #F3B4B6} .risk.hi b{color:var(--red)}
+.risk.lo{background:var(--teal2);border:1px solid #A7E3DA} .risk.lo b{color:#0B6E63}
+.tugdemo{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:8px}
+.tugdemo svg{display:block;width:100%;height:auto}
+.walker{animation:walk 12s linear infinite}
+.turner{transform-box:fill-box;transform-origin:center;animation:turn 12s steps(1) infinite}
+.pose-sit{animation:sit 12s steps(1) infinite}.pose-walk{animation:stand 12s steps(1) infinite}
+.leg1{animation:leg 0.6s ease-in-out infinite alternate}.leg2{animation:leg 0.6s ease-in-out infinite alternate-reverse}
+@keyframes walk{0%,10%{transform:translateX(0)}42%{transform:translateX(370px)}50%{transform:translateX(370px)}82%,100%{transform:translateX(0)}}
+@keyframes turn{0%{transform:scaleX(1)}46%{transform:scaleX(-1)}84%{transform:scaleX(1)}}
+@keyframes sit{0%{opacity:1}10%{opacity:0}84%{opacity:1}}
+@keyframes stand{0%{opacity:0}10%{opacity:1}84%{opacity:0}}
+@keyframes leg{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+.leg1,.leg2{transform-box:fill-box;transform-origin:top center}
+.tugcap{position:relative;height:40px;border-top:1px solid var(--line)}
+.tugcap span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6px;opacity:0;font-weight:600}
+.tugcap .c0{animation:c0 12s infinite}.tugcap .c1{animation:c1 12s infinite}.tugcap .c2{animation:c2 12s infinite}.tugcap .c3{animation:c3 12s infinite}.tugcap .c4{animation:c4 12s infinite}
+@keyframes c0{0%,11%{opacity:1}12%,100%{opacity:0}}
+@keyframes c1{0%,11%{opacity:0}12%,41%{opacity:1}42%,100%{opacity:0}}
+@keyframes c2{0%,41%{opacity:0}42%,49%{opacity:1}50%,100%{opacity:0}}
+@keyframes c3{0%,49%{opacity:0}50%,81%{opacity:1}82%,100%{opacity:0}}
+@keyframes c4{0%,81%{opacity:0}82%,100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.walker,.turner,.pose-sit,.pose-walk,.leg1,.leg2,.tugcap span{animation:none}.pose-walk{opacity:0}.tugcap .c0{opacity:1}}
 @media (max-width:760px){
   aside{width:100%;flex:1 1 100%;padding:12px}
   aside nav{display:flex;overflow-x:auto;gap:4px} aside nav a{white-space:nowrap}
@@ -114,11 +142,11 @@ svg.chart{width:100%;height:220px}
       <div>EvoHealth<small>Plataforma para fisioterapeutas</small></div>
     </div>
     <nav id="nav" aria-label="Módulos">
+      <a href="#/agenda" data-k="agenda">Agenda</a>
       <a href="#/exercicios" data-k="exercicios">Exercícios</a>
       <a href="#/prescricao" data-k="prescricao">Prescrição</a>
       <a href="#/atendimento" data-k="atendimento">Atendimento</a>
       <a href="#/testes" data-k="testes">Avaliações e testes</a>
-      <a class="off" aria-disabled="true">Agenda</a>
       <a class="off" aria-disabled="true">Pacientes</a>
       <a class="off" aria-disabled="true">Relatórios</a>
     </nav>
@@ -162,10 +190,27 @@ const S = {
     {ex:'ex3', sets:2, reps:0, time:'30 s', st:'pend', note:''}
   ],
   sessionSaved:false,
-  tug:{history:[{date:'14/10/2026', v:'v1', raw:14.2, aid:'Bengala'},{date:'11/11/2026', v:'v1', raw:12.8, aid:'Bengala'}], draft:null}
+  tug:{history:[{date:'14/10/2026', v:'v1', raw:14.2, aid:'Bengala'},{date:'11/11/2026', v:'v1', raw:12.8, aid:'Bengala'}], draft:null},
+  tugMs:0, tugRun:false, day:2, agSeq:20,
+  agenda:[
+    {id:1,day:2,t:'08:00',dur:50,p:'Carlos Souza',type:'Sessão · lombalgia',place:'Sala 1',st:'done'},
+    {id:2,day:2,t:'09:00',dur:50,p:'Maria Oliveira',type:'Reavaliação TUG',place:'Sala 1',st:'conf'},
+    {id:3,day:2,t:'10:00',dur:50,p:'Beatriz Lima',type:'Sessão · pós-operatório de joelho',place:'Sala 2',st:'conf'},
+    {id:4,day:2,t:'11:00',dur:60,p:'Roberto Alves',type:'Avaliação inicial',place:'Sala 1',st:'pend'},
+    {id:5,day:2,t:'14:00',dur:50,p:'João Mendes',type:'Atendimento domiciliar',place:'Domicílio · Moema',st:'pend'},
+    {id:6,day:2,t:'16:00',dur:50,p:'Ana Paula Rocha',type:'Sessão · ombro',place:'Sala 2',st:'falta'},
+    {id:7,day:1,t:'09:00',dur:50,p:'Beatriz Lima',type:'Sessão · pós-operatório de joelho',place:'Sala 2',st:'done'},
+    {id:8,day:3,t:'08:30',dur:50,p:'Carlos Souza',type:'Sessão · lombalgia',place:'Sala 1',st:'conf'},
+    {id:9,day:4,t:'10:00',dur:50,p:'Lúcia Ferraz',type:'Reavaliação TUG',place:'Sala 1',st:'pend'}
+  ]
 };
 const exById = id => EX.find(e=>e.id===id);
 const $ = (s,el=document)=>el.querySelector(s);
+const CUT=12; // CDC STEADI: idoso com TUG >= 12 s tem risco de queda
+function riskOf(v){ if(!(v>0)) return null; return v>=CUT ? {cls:'s-no',short:'Risco aumentado',v} : {cls:'s-ok',short:'Abaixo do corte',v}; }
+function riskHtml(r){ if(!r) return '<p class="riskp" style="color:var(--muted)">O risco aparece assim que o tempo for registrado.</p>';
+  const hi=r.cls==='s-no'; return `<div class="risk ${hi?'hi':'lo'}"><b>${hi?'Risco aumentado de queda':'Abaixo do ponto de corte de risco'}</b><span>${String(r.v).replace('.',',')} s ${hi?'≥':'<'} 12 s</span><small>Critério CDC STEADI para idosos (TUG ≥ 12 s indica risco de queda). Apoio à decisão: a interpretação final é do fisioterapeuta.</small></div>`; }
+const fmt=ms=>{const t=ms/1000; return t.toFixed(1).replace('.',',')+' s';};
 const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(msg){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3200);}
 const ICON = (o)=>`<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#1D63D8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${{
@@ -327,78 +372,157 @@ testes(){
     <article class="card"><div class="body">
       <span class="tag">${t.cat}</span><h3>${esc(t.name)}</h3>
       <small style="color:var(--muted)">${t.dur} · ${esc(t.mat)}</small>
-      ${t.ok?'<span class="tag t">Protocolo de demonstração</span>':'<span class="tag a">Protocolo, fonte e direitos a verificar</span>'}
+      ${t.ok?'<span class="tag t">Protocolo CDC STEADI · risco de queda</span>':'<span class="tag a">Protocolo, fonte e direitos a verificar</span>'}
       <div class="acts">${t.ok?`<a class="btn pri" href="#/aplicar/${t.id}">Aplicar ao paciente</a><a class="btn" href="#/resultado/${t.id}">Resultados</a>`:`<button class="btn" disabled title="Bloqueado até verificação do protocolo">Aplicar (bloqueado)</button>`}</div>
     </div></article>`).join('')}</div>`;
 },
 aplicar(id){
   if(id!=='tug') return views.testes();
-  S.tug.draft=S.tug.draft||{chk:[false,false,false], raw:'', aid:'Bengala', obs:''};
-  const d=S.tug.draft; const chk=['Cadeira com braços posicionada','Marca a 3 metros no chão','Cronômetro pronto'];
+  S.tug.draft=S.tug.draft||{chk:[false,false,false], raw:'', aid:'Bengala', obs:'', obsChk:[]};
+  const d=S.tug.draft; const chk=['Cadeira com braços posicionada','Linha marcada a 3 metros no chão','Paciente com o calçado habitual e o auxílio de marcha, se usar'];
+  const steps=['Levantar-se da cadeira','Caminhar até a linha no ritmo habitual','Virar','Caminhar de volta até a cadeira','Sentar-se novamente'];
+  const obs=['Passos curtos','Perda de equilíbrio','Ritmo lento e hesitante','Apoio em paredes','Arrastar os pés','Virada em bloco','Pouco balanço dos braços','Uso inadequado do auxílio'];
+  const r=riskOf(parseFloat(String(d.raw).replace(',','.')));
   return `
   <p><a href="#/testes">← Testes</a></p>
-  <div class="head"><div><h1>Aplicação guiada · TUG</h1><p class="sub">UI-TS-02 · ${PATIENT} · Aplicador: Dra. Ana Silva · Instrumento v1</p></div></div>
+  <div class="head"><div><h1>Aplicação guiada · TUG</h1><p class="sub">UI-TS-02 · ${PATIENT} · 72 anos · Aplicador: Dra. Ana Silva · Protocolo CDC STEADI (2017)</p></div></div>
   <div class="two">
-   <div class="panel">
-    <h2>1. Preparação</h2>
-    ${chk.map((c,k)=>`<label style="display:flex;gap:10px;align-items:center;font-weight:500;min-height:40px"><input type="checkbox" data-chk="${k}" ${d.chk[k]?'checked':''} style="min-height:auto;width:20px;height:20px"> ${c}</label>`).join('')}
-    <h2 style="margin-top:16px">2. Instruções ao paciente</h2>
-    <div class="pending"><b>Texto autorizado pendente</b>As instruções do instrumento entram aqui somente a partir da fonte oficial e com os direitos verificados.</div>
-    <h2 style="margin-top:16px">3. Registro do dado bruto</h2>
-    <div class="dose">
-      <div><label for="raw">Tempo (segundos)</label><input id="raw" inputmode="decimal" value="${esc(d.raw)}" placeholder="Ex.: 12,4"></div>
-      <div><label for="aid">Dispositivo auxiliar</label><select id="aid">${['Nenhum','Bengala','Andador'].map(o=>`<option ${o===d.aid?'selected':''}>${o}</option>`).join('')}</select></div>
+   <div>
+    <div class="panel">
+      <h2>Demonstração do teste</h2>
+      <div class="tugdemo" role="img" aria-label="Animação: a pessoa levanta da cadeira, caminha 3 metros até a linha, vira, volta e senta">
+        <svg viewBox="0 0 600 220" aria-hidden="true">
+          <rect x="0" y="180" width="600" height="40" fill="#E8F0FE"/>
+          <line x1="470" y1="176" x2="470" y2="200" stroke="#E4572E" stroke-width="5"/>
+          <text x="470" y="214" text-anchor="middle" font-size="12" fill="#486581">3 metros</text>
+          <g fill="none" stroke="#486581" stroke-width="5" stroke-linecap="round"><path d="M40 180 V110 M40 140 H95 V180 M95 140 V122 M40 122 H70"/></g>
+          <g class="walker"><g class="turner">
+            <g class="pose-sit" stroke="#1D63D8" stroke-width="7" stroke-linecap="round" fill="none"><circle cx="72" cy="92" r="11" fill="#1D63D8" stroke="none"/><path d="M72 104 V136 H100 V178"/><path d="M72 112 L92 128"/></g>
+            <g class="pose-walk" stroke="#1D63D8" stroke-width="7" stroke-linecap="round" fill="none"><circle cx="72" cy="66" r="11" fill="#1D63D8" stroke="none"/><path d="M72 78 V128"/><path class="leg1" d="M72 128 L60 178"/><path class="leg2" d="M72 128 L84 178"/><path d="M72 90 L58 116 M72 90 L86 116"/></g>
+          </g></g>
+        </svg>
+        <div class="tugcap">${steps.map((s,k)=>`<span class="c${k}"><b>${k+1}.</b> ${s}</span>`).join('')}</div>
+      </div>
+      <small style="color:var(--muted)">Animação ilustrativa do protocolo. Na versão final, entra o vídeo gravado e revisado por fisioterapeuta.</small>
     </div>
-    <div style="margin-top:8px"><label for="tobs">Observações</label><textarea id="tobs">${esc(d.obs)}</textarea></div>
-    <div class="err" id="terr" role="alert"></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" data-act="tdraft">Salvar rascunho</button><button class="btn pri" data-act="tfinal">Finalizar avaliação</button></div>
+    <div class="panel">
+      <h2>1. Preparação</h2>
+      ${chk.map((c,k)=>`<label class="ck"><input type="checkbox" data-chk="${k}" ${d.chk[k]?'checked':''}> ${c}</label>`).join('')}
+      <h2 style="margin-top:16px">2. Diga ao paciente</h2>
+      <p style="margin:0 0 6px">"Quando eu disser <b>Vá</b>, quero que você:"</p>
+      <ol style="margin:0;padding-left:22px">${steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+      <p style="font-size:13px;color:var(--muted)">Fique sempre ao lado do paciente, por segurança. Fonte: CDC STEADI, avaliação TUG (domínio público).</p>
+      <h2 style="margin-top:16px">3. Observações durante o teste</h2>
+      <div class="chips">${obs.map((o,k)=>`<button type="button" class="chip" data-obs="${k}" aria-pressed="${d.obsChk.includes(k)}">${o}</button>`).join('')}</div>
+    </div>
    </div>
-   <div class="panel"><h2>Escore</h2><p style="margin:0;color:var(--ink2)">Este instrumento registra o tempo bruto. Nenhum escore ou classificação é calculado sem fórmula validada para a versão do instrumento.</p>
-   <h2 style="margin-top:16px">Trilha</h2><dl class="meta"><dt>Paciente</dt><dd>${PATIENT}</dd><dt>Data</dt><dd>${new Date().toLocaleDateString('pt-BR')}</dd><dt>Contexto</dt><dd>Reavaliação</dd><dt>Versão</dt><dd>TUG v1</dd></dl></div>
+   <div>
+    <div class="panel">
+      <h2>Cronômetro</h2>
+      <div class="timer big2" id="tugt" aria-live="polite">${fmt(S.tugMs)}</div>
+      <p style="font-size:13px;color:var(--muted);margin:4px 0 12px">Inicie no "Vá" e pare quando o paciente sentar.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn pri" data-act="tugstart" ${S.tugRun?'disabled':''}>▶ Vá (iniciar)</button>
+        <button class="btn ok" data-act="tugstop" ${S.tugRun?'':'disabled'}>■ Sentou (parar)</button>
+        <button class="btn" data-act="tugreset" ${S.tugRun?'disabled':''}>Zerar</button>
+      </div>
+      <div class="dose" style="margin-top:16px">
+        <div><label for="raw">Tempo (segundos)</label><input id="raw" inputmode="decimal" value="${esc(d.raw)}" placeholder="Ex.: 12,4"></div>
+        <div><label for="aid">Auxílio de marcha</label><select id="aid">${['Nenhum','Bengala','Andador'].map(o=>`<option ${o===d.aid?'selected':''}>${o}</option>`).join('')}</select></div>
+      </div>
+      <div id="riskbox">${riskHtml(r)}</div>
+    </div>
+    <div class="panel">
+      <label for="tobs">Notas do fisioterapeuta</label><textarea id="tobs">${esc(d.obs)}</textarea>
+      <div class="err" id="terr" role="alert"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" data-act="tdraft">Salvar rascunho</button><button class="btn pri" data-act="tfinal">Finalizar avaliação</button></div>
+    </div>
+   </div>
   </div>`;
 },
 resultado(id){
-  const h=S.tug.history; const max=Math.max(...h.map(x=>x.raw))*1.2;
-  const W=520,H=200,pad=36; const xs=h.map((_,k)=>pad+k*((W-2*pad)/Math.max(1,h.length-1))); const ys=h.map(x=>H-pad-(x.raw/max)*(H-2*pad));
+  const h=S.tug.history; const max=Math.max(16,...h.map(x=>x.raw))*1.15;
+  const W=520,H=210,pad=38; const xs=h.map((_,k)=>pad+k*((W-2*pad)/Math.max(1,h.length-1))); const Y=v=>H-pad-(v/max)*(H-2*pad); const ys=h.map(x=>Y(x.raw));
+  const last=h[h.length-1];
   return `
   <p><a href="#/testes">← Testes</a></p>
-  <div class="head"><div><h1>Resultado · TUG</h1><p class="sub">UI-TS-03 · ${PATIENT} · mesma versão do instrumento (v1)</p></div><button class="btn" data-act="pdf">Gerar PDF</button></div>
+  <div class="head"><div><h1>Resultado · TUG</h1><p class="sub">UI-TS-03 · ${PATIENT} · 72 anos · protocolo CDC STEADI</p></div><button class="btn" data-act="pdf">Gerar PDF</button></div>
   <div class="two">
-   <div class="panel"><h2>Evolução do dado bruto (segundos)</h2>
-    <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Tempos do TUG por data: ${h.map(x=>x.date+' '+x.raw+' s').join(', ')}">
+   <div class="panel"><h2>Evolução do tempo (segundos)</h2>
+    <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Tempos do TUG por data: ${h.map(x=>x.date+' '+x.raw+' s').join(', ')}. Linha de corte em 12 segundos.">
+     <rect x="${pad}" y="${pad-10}" width="${W-2*pad}" height="${Y(12)-pad+10}" fill="#FDECEC" opacity=".6"/>
+     <line x1="${pad}" y1="${Y(12)}" x2="${W-pad}" y2="${Y(12)}" stroke="#C2272D" stroke-dasharray="6 5" stroke-width="1.5"/>
+     <text x="${pad+6}" y="${Y(12)+16}" text-anchor="start" font-size="12" fill="#C2272D">12 s · ponto de corte CDC STEADI</text>
      <line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="#D9E2EC"/>
      <polyline fill="none" stroke="#1D63D8" stroke-width="2.5" points="${xs.map((x,k)=>x+','+ys[k]).join(' ')}"/>
-     ${h.map((x,k)=>`<circle cx="${xs[k]}" cy="${ys[k]}" r="5" fill="#1D63D8"/><text x="${xs[k]}" y="${ys[k]-12}" text-anchor="middle" font-size="13" fill="#102A43">${String(x.raw).replace('.',',')} s</text><text x="${xs[k]}" y="${H-12}" text-anchor="middle" font-size="12" fill="#627D98">${x.date}</text>`).join('')}
+     ${h.map((x,k)=>`<circle cx="${xs[k]}" cy="${ys[k]}" r="5" fill="#1D63D8"/><text x="${xs[k]}" y="${ys[k]-12}" text-anchor="middle" font-size="13" fill="#102A43">${String(x.raw).replace('.',',')} s</text><text x="${xs[k]}" y="${H-14}" text-anchor="middle" font-size="12" fill="#627D98">${x.date}</text>`).join('')}
     </svg>
-    <p style="font-size:13px;color:var(--muted)">O gráfico mostra os valores registrados. O sistema não indica melhora ou piora automaticamente.</p>
-    <table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr style="text-align:left;color:var(--muted)"><th>Data</th><th>Tempo</th><th>Auxílio</th><th>Versão</th></tr></thead>
-    <tbody>${h.map(x=>`<tr style="border-top:1px solid var(--line)"><td>${x.date}</td><td>${String(x.raw).replace('.',',')} s</td><td>${x.aid}</td><td>${x.v}</td></tr>`).join('')}</tbody></table>
+    <table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr style="text-align:left;color:var(--muted)"><th>Data</th><th>Tempo</th><th>Auxílio</th><th>Risco (STEADI)</th></tr></thead>
+    <tbody>${h.map(x=>{const r=riskOf(x.raw);return `<tr style="border-top:1px solid var(--line)"><td>${x.date}</td><td>${String(x.raw).replace('.',',')} s</td><td>${x.aid}</td><td><span class="status ${r.cls}">${r.short}</span></td></tr>`}).join('')}</tbody></table>
    </div>
-   <div class="panel"><h2>Interpretação clínica</h2><label for="interp">Escrita e aprovada pelo profissional</label><textarea id="interp" placeholder="Interpretação do fisioterapeuta"></textarea>
-   <button class="btn pri" style="margin-top:10px" data-act="interp">Salvar interpretação</button></div>
+   <div>
+    <div class="panel"><h2>Última avaliação</h2>${riskHtml(riskOf(last.raw))}</div>
+    <div class="panel"><h2>Interpretação clínica</h2><label for="interp">Escrita e aprovada pelo fisioterapeuta</label><textarea id="interp" placeholder="Ex.: considerar treino de equilíbrio e reavaliar em 30 dias"></textarea>
+    <button class="btn pri" style="margin-top:10px" data-act="interp">Salvar interpretação</button></div>
+   </div>
+  </div>`;
+},
+agenda(){
+  const days=['Seg 7','Ter 8','Qua 9','Qui 10','Sex 11'];
+  const list=S.agenda.filter(a=>a.day===S.day).sort((a,b)=>a.t.localeCompare(b.t));
+  const stl={conf:['Confirmado','s-ok'],pend:['Aguardando confirmação','s-ad'],falta:['Faltou','s-no'],done:['Concluído','s-pend'],now:['Em atendimento','s-exec']};
+  const tot=list.length, conf=list.filter(a=>a.st==='conf'||a.st==='now'||a.st==='done').length, pend=list.filter(a=>a.st==='pend').length;
+  return `
+  <div class="head"><div><h1>Agenda</h1><p class="sub">Dra. Ana Silva · semana de 7 a 11 de dezembro</p></div>
+  <button class="btn pri" data-act="novoag">+ Novo agendamento</button></div>
+  <div class="tabs" role="tablist" aria-label="Dias da semana">${days.map((d,k)=>`<button role="tab" aria-selected="${S.day===k}" data-day="${k}">${d}</button>`).join('')}</div>
+  <div class="summary"><div><b>${tot}</b>Atendimentos</div><div><b>${conf}</b>Confirmados</div><div><b>${pend}</b>A confirmar</div><div><b>${S.agenda.filter(a=>a.type==='Reavaliação TUG').length}</b>Reavaliações na semana</div></div>
+  <div class="two">
+   <div class="list">${list.length? list.map(a=>{const [l,c]=stl[a.st];return `
+    <div class="row">
+      <div style="min-width:64px"><b style="font-size:18px">${a.t}</b><br><small style="color:var(--muted)">${a.dur} min</small></div>
+      <div class="info"><b>${esc(a.p)}</b><br><small>${a.type} · ${a.place}</small></div>
+      <span class="status ${c}">${l}</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        ${a.st==='pend'?`<button class="btn" data-conf="${a.id}">Confirmar por WhatsApp</button>`:''}
+        ${(a.st==='conf'||a.st==='now')?`<a class="btn pri" href="${a.type==='Reavaliação TUG'?'#/aplicar/tug':'#/atendimento'}" data-start="${a.id}">Iniciar</a>`:''}
+        ${a.st!=='done'&&a.st!=='falta'?`<button class="btn" data-resch="${a.id}">Reagendar</button><button class="btn" data-miss="${a.id}">Faltou</button>`:''}
+      </div>
+    </div>`}).join('') : `<div class="panel" style="text-align:center;color:var(--muted)"><h2>Dia livre</h2>Nenhum atendimento agendado.</div>`}</div>
+   <div>
+    <div class="panel"><h2>Lembretes</h2>
+      <div class="list">
+        <div class="row"><div class="info"><b>Reavaliação TUG vencendo</b><br><small>Maria Oliveira · última em 11/11 · intervalo de 30 dias</small></div></div>
+        <div class="row"><div class="info"><b>Prescrição domiciliar sem retorno</b><br><small>João Mendes · 3 dias sem check-in</small></div></div>
+        <div class="row"><div class="info"><b>${pend} confirmação(ões) pendente(s) hoje</b><br><small>Envie o lembrete pelo WhatsApp</small></div></div>
+      </div>
+    </div>
+    <div class="panel"><h2>Faltas na semana</h2><p style="margin:0;font-size:28px;font-weight:700">${S.agenda.filter(a=>a.st==='falta').length}</p><small style="color:var(--muted)">Confirmações automáticas ajudam a reduzir faltas.</small></div>
+   </div>
   </div>`;
 }
+
 };
 
 /* ---------- roteamento ---------- */
 let timer=null, secs=0;
 function render(){
-  const [,k='exercicios',arg]=(location.hash||'#/exercicios').split('/');
-  const fn=views[k]||views.exercicios;
+  const [,k='agenda',arg]=(location.hash||'#/agenda').split('/');
+  const fn=views[k]||views.agenda;
   document.querySelectorAll('#nav a[data-k]').forEach(a=>{
     const map={exercicio:'exercicios',execucao:'atendimento',aplicar:'testes',resultado:'testes'};
     a.classList.toggle('on',a.dataset.k===(map[k]||k)); a.toggleAttribute('aria-current',a.dataset.k===(map[k]||k));
   });
   $('#view').innerHTML=fn(arg);
 }
-addEventListener('hashchange',()=>{S.exStep=0;clearInterval(timer);timer=null;secs=0;render();$('#view').focus();});
+addEventListener('hashchange',()=>{S.exStep=0;clearInterval(timer);timer=null;secs=0;S.tugRun=false;render();$('#view').focus();});
 
 /* ---------- interações ---------- */
 document.addEventListener('input',ev=>{
   const t=ev.target;
   if(t.id==='q'){S.q=t.value;render();const q=$('#q');q.focus();q.setSelectionRange(q.value.length,q.value.length);}
   if(t.dataset.f){const it=S.presc.items[+t.dataset.i]; it[t.dataset.f]=t.type==='number'?(t.value===''?'':Number(t.value)):t.value;}
-  if(t.id==='raw'||t.id==='tobs'||t.id==='aid'){const d=S.tug.draft; if(t.id==='raw')d.raw=t.value; if(t.id==='tobs')d.obs=t.value; if(t.id==='aid')d.aid=t.value;}
+  if(t.id==='raw'||t.id==='tobs'||t.id==='aid'){const d=S.tug.draft; if(t.id==='raw'){d.raw=t.value; const rb=$('#riskbox'); if(rb) rb.innerHTML=riskHtml(riskOf(parseFloat(String(t.value).replace(',','.'))));} if(t.id==='tobs')d.obs=t.value; if(t.id==='aid')d.aid=t.value;}
 });
 document.addEventListener('change',ev=>{const t=ev.target; if(t.dataset.chk!==undefined){S.tug.draft.chk[+t.dataset.chk]=t.checked;} if(t.dataset.f==='side'){S.presc.items[+t.dataset.i].side=t.value;} if(t.id==='aid'){S.tug.draft.aid=t.value;}});
 document.addEventListener('submit',ev=>{
@@ -414,8 +538,18 @@ document.addEventListener('submit',ev=>{
   },500);
 });
 document.addEventListener('click',ev=>{
+  const st=ev.target.closest('[data-start]'); if(st){const a=S.agenda.find(x=>x.id==st.dataset.start); if(a) a.st='now';}
   const b=ev.target.closest('button,[data-tab]'); if(!b) return; const d=b.dataset;
-  if(d.tab){S.tab=d.tab;render();}
+  if(d.day!==undefined){S.day=+d.day;render();}
+  else if(d.conf){const a=S.agenda.find(x=>x.id==d.conf); b.disabled=true; setTimeout(()=>{a.st='conf';render();toast('Lembrete enviado e confirmação registrada (simulação).');},600);}
+  else if(d.miss){const a=S.agenda.find(x=>x.id==d.miss); a.st='falta'; render(); toast('Falta registrada.');}
+  else if(d.resch){const a=S.agenda.find(x=>x.id==d.resch); agForm('Reagendar · '+a.p, a, f=>{a.day=f.day;a.t=f.t;a.st='pend';});}
+  else if(d.act==='novoag'){agForm('Novo agendamento', null, f=>{S.agenda.push({id:++S.agSeq,day:f.day,t:f.t,dur:50,p:f.p,type:f.type,place:f.place,st:'pend'}); S.day=f.day;});}
+  else if(d.obs!==undefined){const o=S.tug.draft.obsChk,k=+d.obs,i=o.indexOf(k); i<0?o.push(k):o.splice(i,1); b.setAttribute('aria-pressed',String(i<0));}
+  else if(d.act==='tugstart'){S.tugRun=true; S.tug0=performance.now()-0; S.tugMs=0; render(); timer=setInterval(()=>{S.tugMs=performance.now()-S.tug0; const el=$('#tugt'); if(el) el.textContent=fmt(S.tugMs);},100);}
+  else if(d.act==='tugstop'){clearInterval(timer);timer=null;S.tugRun=false; S.tugMs=performance.now()-S.tug0; const v=Math.round(S.tugMs/100)/10; S.tug.draft.raw=String(v).replace('.',','); render(); toast('Tempo registrado: '+fmt(S.tugMs));}
+  else if(d.act==='tugreset'){S.tugMs=0; S.tug.draft.raw=''; render();}
+  else if(d.tab){S.tab=d.tab;render();}
   else if(d.filt){S.filt=d.filt;render();}
   else if(d.fav){S.favs.has(d.fav)?S.favs.delete(d.fav):S.favs.add(d.fav);render();}
   else if(d.add){ if(S.presc.items.some(x=>x.ex===d.add)){toast('Este exercício já está na prescrição.');return;}
@@ -442,6 +576,26 @@ document.addEventListener('click',ev=>{
   else if(b.id==='play'||b.id==='pp'){playMock();}
 });
 function playMock(){let p=0;const pg=$('#pg'),tm=$('#tm');if(!pg)return;const iv=setInterval(()=>{p+=2;if(!$('#pg')){clearInterval(iv);return;}pg.style.width=p+'%';pg.parentElement.setAttribute('aria-valuenow',p);const s=Math.round(42*p/100);tm.textContent='0:'+String(s).padStart(2,'0')+' / 0:42';if(p>=100)clearInterval(iv);},170);}
+function agForm(title,a,cb){
+  const days=['Seg 7','Ter 8','Qua 9','Qui 10','Sex 11'];
+  const L=$('#layer'); L.innerHTML=`<div class="modal-bg"><form class="modal" role="dialog" aria-modal="true" aria-labelledby="mt" id="agf" novalidate><h2 id="mt">${esc(title)}</h2>
+  ${a?'':`<label for="agp">Paciente</label><input id="agp" style="width:100%" placeholder="Nome do paciente">
+  <label for="agty" style="margin-top:8px">Tipo</label><select id="agty" style="width:100%"><option>Sessão</option><option>Avaliação inicial</option><option>Reavaliação TUG</option><option>Atendimento domiciliar</option></select>
+  <label for="agpl" style="margin-top:8px">Local</label><select id="agpl" style="width:100%"><option>Sala 1</option><option>Sala 2</option><option>Domicílio</option></select>`}
+  <div class="dose" style="margin-top:8px"><div><label for="agd">Dia</label><select id="agd">${days.map((d,k)=>`<option value="${k}" ${(a?a.day:S.day)===k?'selected':''}>${d}</option>`).join('')}</select></div>
+  <div><label for="agt">Horário</label><input id="agt" type="time" min="07:00" max="19:00" step="1800" value="${a?a.t:'15:00'}"></div></div>
+  <div class="err" id="agerr" role="alert"></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button type="button" class="btn" id="agc">Cancelar</button><button type="submit" class="btn pri">Salvar</button></div></form></div>`;
+  ($('#agp')||$('#agt')).focus();
+  $('#agc').onclick=()=>L.innerHTML='';
+  $('#agf').onsubmit=e=>{e.preventDefault(); e.stopPropagation();
+    const f={day:+$('#agd').value,t:$('#agt').value,p:$('#agp')?$('#agp').value.trim():'',type:$('#agty')?$('#agty').value:'',place:$('#agpl')?$('#agpl').value:''};
+    if(!a&&!f.p){$('#agerr').textContent='Informe o paciente.';return;}
+    if(!f.t){$('#agerr').textContent='Informe o horário.';return;}
+    const clash=S.agenda.find(x=>x!==a&&x.day===f.day&&x.t===f.t&&x.st!=='falta');
+    if(clash){$('#agerr').textContent='Conflito: '+clash.p+' já está agendado nesse horário.';return;}
+    L.innerHTML=''; cb(f); render(); toast('Agendamento salvo. Lembrete de confirmação programado.');};
+}
 function modal(title,lab,cb){
   const L=$('#layer'); L.innerHTML=`<div class="modal-bg"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">${title}</h2>
   <label for="mtx">${lab}</label><textarea id="mtx"></textarea><div class="err" id="merr" role="alert"></div>
